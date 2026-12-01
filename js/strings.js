@@ -83,6 +83,7 @@ export const S = {
     timeUp: 'Time is up',
     correctAnswer: 'Correct answer',
     backspace: 'Delete',
+    tapToContinue: 'Tap to continue',
   },
 
   results: {

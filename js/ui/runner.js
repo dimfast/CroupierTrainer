@@ -13,8 +13,9 @@ import { icon } from './icons.js';
 import { store } from './session.js';
 import { S } from '../strings.js';
 
-const FEEDBACK_MS = { correct: 900, wrong: 2200 };
-const FEEDBACK_MS_MULTI = { correct: 1400, wrong: 3600 };
+// How long the solution stays on screen (tap skips it).
+const FEEDBACK_MS = { correct: 1200, wrong: 3500 };
+const FEEDBACK_MS_MULTI = { correct: 2000, wrong: 6000 };
 const MAX_DIGITS = 5;
 
 export function isCorrect(answer, value) {
@@ -231,6 +232,7 @@ export function renderRunner({ path, navigate }) {
       lines.push(h('span', null, `${S.run.correctAnswer}: `, h('strong', null, q.formatAnswer(q.answer.correct))));
     }
     lines.push(h('span', { class: 'breakdown' }, q.breakdown));
+    if (!correct) lines.push(h('span', { class: 'tap-hint' }, S.run.tapToContinue));
     detail.replaceChildren(...lines);
 
     if (q.answer.type === 'choice') {

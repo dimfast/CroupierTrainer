@@ -734,7 +734,7 @@ h1 {
 .mistake-answers { display: flex; flex-wrap: wrap; column-gap: 12px; font-size: 14px; }
 .ans-wrong { color: var(--bad); }
 .ans-right { color: var(--good); font-weight: 600; }
-.mistake-breakdown { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.mistake-breakdown { white-space: pre-line; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
 /* ---------- reference ---------- */
 
@@ -910,6 +910,12 @@ h1 {
 .answer-field:disabled { opacity: 1; }
 
 .feedback-detail .breakdown { white-space: pre-line; }
+.feedback-detail .tap-hint {
+  margin-top: 4px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--line-strong);
+}
 
 /* ---------- call bets task card ---------- */
 
