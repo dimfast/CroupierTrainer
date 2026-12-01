@@ -16,6 +16,40 @@ export const S = {
     pictureBets: { title: 'Picture Bets', description: 'Practice and reference' },
     practice: { title: 'Practice', description: 'Read the layout, call the payout' },
     reference: { title: 'Reference', description: 'All picture bets with payouts' },
+    callBets: { title: 'Call Bets', description: 'Voisins, Tiers, neighbours and more' },
+    callPractice: { title: 'Practice', description: 'Count the change and the win' },
+    callReference: { title: 'Reference', description: 'Call bets and their layouts' },
+  },
+
+  comingSoon: {
+    title: 'Coming soon',
+    text: 'This section is not ready yet.',
+  },
+
+  callBets: {
+    level: 'Difficulty',
+    levels: { basic: 'Basic', advanced: 'Advanced' },
+    levelHints: {
+      basic: 'One bet',
+      advanced: 'Two bets, even or uneven',
+    },
+    questions: 'Questions',
+    time: 'Time per question (s)',
+    noTimer: 'No timer',
+    specials: 'Include special bets',
+    specialsHint: 'Finales, The twins, The mirrors',
+    racetrack: 'Show racetrack',
+    racetrackHint: 'Wheel order with the winning number marked',
+    chip: 'Chip',
+    cash: 'Cash',
+    number: 'Number',
+    change: 'Change',
+    win: 'Win',
+    promptLabel: 'Change and win, in chips',
+    answer: (change, win) => `Change ${change} · Win ${win}`,
+    changeLine: (cashChips, placed, change) => `Change: ${cashChips} − ${placed} placed = ${change}`,
+    winLine: (number, parts, total) =>
+      `Win on ${number}: ${parts.map((x) => `${x.chips}×${x.payout}`).join(' + ')} = ${total}`,
   },
 
   betNames: {

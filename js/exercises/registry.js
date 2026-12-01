@@ -13,13 +13,16 @@
 //   renderPrompt()   — element shown in the stage
 //   promptKind       — 'picture' | 'text'
 //   renderThumb()    — small element for the results list, or null
-//   answer           — { type: 'number', correct } | { type: 'choice', options: [{value,label}], correct }
+//   answer           — { type: 'number', correct }
+//                    | { type: 'numbers', fields: [{key, label}], correct: {key: number} }
+//                    | { type: 'choice', options: [{value,label}], correct }
 //   formatAnswer(v)  — display text for an answer value
-//   breakdown        — explanation shown in feedback (e.g. "1×35 + 2×17 = 69")
+//   breakdown        — explanation shown in feedback, may contain "\n"
 
 import * as pictureBets from './roulette/picture-bets.js';
+import * as callBets from './roulette/call-bets.js';
 
-const all = [pictureBets];
+const all = [pictureBets, callBets];
 
 export const exercises = new Map(all.map((e) => [e.id, e]));
 

@@ -1,6 +1,12 @@
 // Generic exercise runner: progress, timer, answer input, feedback.
 // Knows nothing about roulette — it only uses the question shape
 // documented in exercises/registry.js.
+//
+// Answer types:
+//   number  — one value typed on the keypad
+//   numbers — several values (e.g. Change and Win); OK moves to the next
+//             empty field, the answer is checked once all are filled
+//   choice  — tap one of the options
 
 import { h, confirmDialog, closeModal, isDialogOpen } from './dom.js';
 import { icon } from './icons.js';
@@ -8,7 +14,14 @@ import { store } from './session.js';
 import { S } from '../strings.js';
 
 const FEEDBACK_MS = { correct: 900, wrong: 2200 };
-const MAX_DIGITS = 4;
+const FEEDBACK_MS_MULTI = { correct: 1400, wrong: 3600 };
+const MAX_DIGITS = 5;
+
+export function isCorrect(answer, value) {
+  if (value == null) return false;
+  if (answer.type === 'numbers') return answer.fields.every((f) => value[f.key] === answer.correct[f.key]);
+  return value === answer.correct;
+}
 
 export function renderRunner({ path, navigate }) {
   const run = store.activeRun;
@@ -24,7 +37,10 @@ export function renderRunner({ path, navigate }) {
   let index = 0;
   let q = null;
   let phase = 'answer'; // 'answer' | 'feedback' | 'done'
-  let typed = '';
+  let fields = [];      // [{ key, label }] for number answers
+  let typed = {};       // key → digits
+  let active = 0;
+  let fieldEls = [];
   let startedAt = 0;
   let pausedAt = 0;
   let raf = 0;
@@ -39,7 +55,7 @@ export function renderRunner({ path, navigate }) {
   const fill = h('div', { class: 'track-fill' });
   const track = h('div', { class: 'track', hidden: !limitMs }, fill);
   const stage = h('div', { class: 'stage' });
-  const display = h('div', { class: 'answer-display', 'aria-live': 'polite' });
+  const answerArea = h('div', { class: 'answer-area', 'aria-live': 'polite' });
   const detail = h('div', { class: 'feedback-detail', 'aria-live': 'polite' });
   const inputArea = h('div', { class: 'input-area' });
 
@@ -63,7 +79,7 @@ export function renderRunner({ path, navigate }) {
     h('header', { class: 'run-bar' }, exitBtn, progressEl, timerEl),
     track,
     stage,
-    display,
+    answerArea,
     detail,
     inputArea);
 
@@ -77,27 +93,64 @@ export function renderRunner({ path, navigate }) {
     q = session.nextQuestion();
     index += 1;
     phase = 'answer';
-    typed = '';
+    typed = {};
+    active = 0;
 
     progressEl.replaceChildren(h('strong', null, String(index)), h('span', null, ` / ${session.total}`));
     stage.className = `stage stage-${q.promptKind}`;
     stage.replaceChildren(q.renderPrompt());
-    display.className = 'answer-display';
     detail.className = 'feedback-detail';
 
-    if (q.answer.type === 'number') {
-      display.hidden = false;
-      detail.replaceChildren();
-      renderTyped();
-      inputArea.replaceChildren(keypad);
-    } else {
-      display.hidden = true;
+    if (q.answer.type === 'choice') {
+      fields = [];
+      answerArea.replaceChildren();
+      answerArea.hidden = true;
       detail.replaceChildren(h('span', { class: 'prompt-label' }, q.promptLabel));
       inputArea.replaceChildren(choicesFor(q));
+    } else {
+      fields = q.answer.type === 'numbers' ? q.answer.fields : [{ key: 'value', label: null }];
+      buildFields();
+      answerArea.hidden = false;
+      detail.replaceChildren(fields.length > 1 ? h('span', { class: 'prompt-label' }, q.promptLabel) : null);
+      inputArea.replaceChildren(keypad);
     }
+    renderTyped();
     updateKeys();
     startedAt = performance.now();
     if (limitMs) tick();
+  }
+
+  function buildFields() {
+    if (fields.length === 1) {
+      fieldEls = [h('div', { class: 'answer-display' })];
+      answerArea.className = 'answer-area';
+    } else {
+      fieldEls = fields.map((f, i) =>
+        h('button', {
+          type: 'button', class: 'answer-field',
+          onclick: () => { if (phase === 'answer') { active = i; renderTyped(); updateKeys(); } },
+        }));
+      answerArea.className = 'answer-area answer-fields';
+    }
+    answerArea.replaceChildren(...fieldEls);
+  }
+
+  function renderTyped() {
+    if (!fields.length) return;
+    if (fields.length === 1) {
+      const v = typed.value;
+      fieldEls[0].replaceChildren(v
+        ? h('span', { class: 'typed' }, v)
+        : h('span', { class: 'placeholder' }, q.promptLabel));
+      return;
+    }
+    fields.forEach((f, i) => {
+      const elx = fieldEls[i];
+      elx.classList.toggle('is-active', phase === 'answer' && i === active);
+      elx.replaceChildren(
+        h('span', { class: 'field-name' }, f.label),
+        h('span', { class: typed[f.key] ? 'typed' : 'typed is-empty' }, typed[f.key] || '—'));
+    });
   }
 
   function choicesFor(question) {
@@ -120,25 +173,36 @@ export function renderRunner({ path, navigate }) {
     raf = requestAnimationFrame(tick);
   }
 
-  function renderTyped() {
-    if (typed) display.replaceChildren(h('span', { class: 'typed' }, typed));
-    else display.replaceChildren(h('span', { class: 'placeholder' }, q.promptLabel));
-  }
-
   function updateKeys() {
     const locked = phase !== 'answer';
+    const cur = fields[active] ? typed[fields[active].key] : '';
     for (const [k, btn] of keys) {
-      btn.disabled = locked || (k === 'ok' && !typed) || (k === 'back' && !typed);
+      btn.disabled = locked || (k === 'ok' && !cur) || (k === 'back' && !cur && active === 0);
     }
   }
 
   function press(k) {
-    if (phase !== 'answer' || q.answer.type !== 'number') return;
-    if (k === 'ok') { if (typed) submit(Number(typed)); return; }
-    if (k === 'back') typed = typed.slice(0, -1);
-    else if (typed.length < MAX_DIGITS) typed = typed === '0' ? k : typed + k;
+    if (phase !== 'answer' || !fields.length) return;
+    const f = fields[active];
+    const cur = typed[f.key] ?? '';
+    if (k === 'ok') {
+      if (!cur) return;
+      const next = fields.findIndex((x, i) => i !== active && !typed[x.key]);
+      if (next === -1) { submit(collect()); return; }
+      active = next;
+    } else if (k === 'back') {
+      if (cur) typed[f.key] = cur.slice(0, -1);
+      else if (active > 0) active -= 1;
+    } else if (cur.length < MAX_DIGITS) {
+      typed[f.key] = cur === '0' ? k : cur + k;
+    }
     renderTyped();
     updateKeys();
+  }
+
+  function collect() {
+    if (fields.length === 1) return Number(typed.value);
+    return Object.fromEntries(fields.map((f) => [f.key, Number(typed[f.key])]));
   }
 
   function submit(value, timedOut = false) {
@@ -147,12 +211,13 @@ export function renderRunner({ path, navigate }) {
     cancelAnimationFrame(raf);
     const elapsed = timedOut ? limitMs : performance.now() - startedAt;
     const timeMs = limitMs ? Math.min(elapsed, limitMs) : elapsed;
-    const correct = !timedOut && value === q.answer.correct;
-    records.push({ question: q, value, correct, timedOut, timeMs });
+    const correct = !timedOut && isCorrect(q.answer, value);
+    records.push({ question: q, value: timedOut ? null : value, correct, timedOut, timeMs });
     showFeedback(value, correct, timedOut);
     updateKeys();
     skipReadyAt = performance.now() + 250;
-    feedbackTimer = setTimeout(advance, correct ? FEEDBACK_MS.correct : FEEDBACK_MS.wrong);
+    const ms = fields.length > 1 ? FEEDBACK_MS_MULTI : FEEDBACK_MS;
+    feedbackTimer = setTimeout(advance, correct ? ms.correct : ms.wrong);
   }
 
   function showFeedback(value, correct, timedOut) {
@@ -168,17 +233,27 @@ export function renderRunner({ path, navigate }) {
     lines.push(h('span', { class: 'breakdown' }, q.breakdown));
     detail.replaceChildren(...lines);
 
-    if (q.answer.type === 'number') {
-      display.className = `answer-display ${verdict}`;
-      display.replaceChildren(h('span', { class: 'typed' }, timedOut ? '—' : String(value)));
-    } else {
+    if (q.answer.type === 'choice') {
       for (const btn of inputArea.querySelectorAll('.choice')) {
         const v = btn.dataset.value;
         btn.disabled = true;
         if (v === q.answer.correct) btn.classList.add('is-correct');
         else if (v === value) btn.classList.add('is-wrong');
       }
+      return;
     }
+
+    if (fields.length === 1) {
+      fieldEls[0].className = `answer-display ${verdict}`;
+      fieldEls[0].replaceChildren(h('span', { class: 'typed' }, timedOut ? '—' : String(value)));
+      return;
+    }
+    renderTyped();
+    fields.forEach((f, i) => {
+      const ok = !timedOut && value?.[f.key] === q.answer.correct[f.key];
+      fieldEls[i].classList.add(ok ? 'is-correct' : 'is-wrong');
+      fieldEls[i].disabled = true;
+    });
   }
 
   function advance() {
@@ -226,10 +301,16 @@ export function renderRunner({ path, navigate }) {
     if (e.key === 'Escape') { askExit(); return; }
     if (phase === 'feedback' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); advance(); return; }
     if (phase !== 'answer') return;
-    if (q.answer.type === 'number') {
+    if (fields.length) {
       if (/^[0-9]$/.test(e.key)) press(e.key);
       else if (e.key === 'Backspace') press('back');
       else if (e.key === 'Enter') { e.preventDefault(); press('ok'); }
+      else if (e.key === 'Tab' && fields.length > 1) {
+        e.preventDefault();
+        active = (active + (e.shiftKey ? fields.length - 1 : 1)) % fields.length;
+        renderTyped();
+        updateKeys();
+      }
     } else if (/^[1-9]$/.test(e.key)) {
       const opt = q.answer.options[Number(e.key) - 1];
       if (opt) submit(opt.value);

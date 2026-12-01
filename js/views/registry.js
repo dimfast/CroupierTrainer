@@ -6,8 +6,9 @@
 //     ctx = { node, trail, path, parentPath, navigate }
 
 import * as pictureBetsReference from './roulette/picture-bets-reference.js';
+import * as comingSoon from './coming-soon.js';
 
-const all = [pictureBetsReference];
+const all = [pictureBetsReference, comingSoon];
 
 export const views = new Map(all.map((v) => [v.id, v]));
 

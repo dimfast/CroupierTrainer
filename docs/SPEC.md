@@ -24,6 +24,10 @@
     │   ├── [Practice]  → экран настроек → упражнение → результаты
     │   ├── [Reference] → просмотр всех picture bets
     │   └── [Back]
+    ├── [Call Bets]     (правила и примеры — docs/call-bets.md)
+    │   ├── [Practice]  → настройки → упражнение → результаты
+    │   ├── [Reference] → пока заглушка «Coming soon»
+    │   └── [Back]
     └── [Back]
 ```
 

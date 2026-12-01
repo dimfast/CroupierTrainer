@@ -5,6 +5,13 @@ import { validatePictureBets, loadPictureBets } from '../js/exercises/roulette/p
 import { createSession, quizOptions, selectPool, settingsSchema } from '../js/exercises/roulette/picture-bets.js';
 import { loadSettings } from '../js/ui/settings-screen.js';
 import { createRng } from '../js/rng.js';
+import { WHEEL, neighbours } from '../js/exercises/roulette/wheel.js';
+import {
+  seriesBet, neighboursBet, finaleBet, twinsBet, mirrorsBet,
+  unitChips, coverage, placedChips, winFor,
+} from '../js/exercises/roulette/call-bets-model.js';
+import { generateTask, CHIP_VALUES } from '../js/exercises/roulette/call-bets-generator.js';
+import { isCorrect } from '../js/ui/runner.js';
 
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -184,6 +191,93 @@ test('loadSettings: defaults, clamping and bad stored values', () => {
   eq(d, { format: 'picture-payout', pool: 'basic', questions: 10, useAll: false, time: 5, noTimer: false, improper: false });
   const s = loadSettings(settingsSchema, { format: 'nope', questions: 999, time: 0, useAll: 'yes', improper: true });
   eq([s.format, s.questions, s.time, s.useAll, s.improper], ['picture-payout', 100, 1, false, true]);
+});
+
+// ---------- call bets: model ----------
+
+test('wheel has 37 unique numbers; neighbours of 32', () => {
+  eq(new Set(WHEEL).size, 37);
+  eq(neighbours(32), [26, 0, 32, 15, 19]);
+  eq(neighbours(26), [35, 3, 26, 0, 32]);
+});
+
+test('call bet sizes: chips per unit and numbers covered', () => {
+  const sizes = (b) => [unitChips(b), coverage(b).size];
+  eq(sizes(seriesBet('voisins')), [9, 17]);
+  eq(sizes(seriesBet('tiers')), [6, 12]);
+  eq(sizes(seriesBet('orphelins')), [5, 8]);
+  eq(sizes(seriesBet('zero')), [4, 7]);
+  eq(sizes(neighboursBet(17)), [5, 5]);
+  eq(sizes(finaleBet(4)), [4, 4]);
+  eq(sizes(finaleBet(7)), [3, 3]);
+  eq(sizes(twinsBet()), [3, 3]);
+  eq(sizes(mirrorsBet()), [6, 6]);
+});
+
+test('series cover the whole wheel exactly once (Voisins + Tiers + Orphelins)', () => {
+  const all = [...coverage(seriesBet('voisins')), ...coverage(seriesBet('tiers')), ...coverage(seriesBet('orphelins'))];
+  eq(all.length, 37);
+  eq(new Set(all).size, 37);
+});
+
+test('docs example 1: Voisins, $100, chip $5, number 0', () => {
+  const cashChips = 100 / 5;
+  const units = Math.floor(cashChips / 9);
+  const placed = [{ bet: seriesBet('voisins'), units }];
+  eq(cashChips - placedChips(placed), 2);
+  eq(winFor(placed, 0).total, 44);
+});
+
+test('docs example 2: Voisins and 32 and the neighbours, $200, number 0', () => {
+  const units = Math.floor(40 / (9 + 5));
+  const placed = [{ bet: seriesBet('voisins'), units }, { bet: neighboursBet(32), units }];
+  eq(40 - placedChips(placed), 12);
+  const w = winFor(placed, 0);
+  eq(w.total, 114);
+  eq(w.parts, [{ payout: 35, chips: 2 }, { payout: 11, chips: 4 }]);
+});
+
+test('docs example 3: $50 on Voisins, $150 on 32 and the neighbours, number 0', () => {
+  const placed = [{ bet: seriesBet('voisins'), units: Math.floor(10 / 9) }, { bet: neighboursBet(32), units: 30 / 5 }];
+  eq(40 - placedChips(placed), 1);
+  eq(winFor(placed, 0).total, 232);
+});
+
+// ---------- call bets: generator ----------
+
+function checkTasks(settings, seed, n = 400) {
+  const rng = createRng(seed);
+  for (let i = 0; i < n; i++) {
+    const t = generateTask(settings, rng);
+    const tag = `#${i} "${t.phrase}"`;
+    ok(CHIP_VALUES.includes(t.chip), `${tag} chip ${t.chip}`);
+    ok(Number.isInteger(t.cashChips) && t.cashChips > 0, `${tag} cash chips`);
+    ok(Math.abs(t.cash - t.cashChips * t.chip) < 1e-9, `${tag} cash`);
+    ok(t.change >= 0, `${tag} negative change`);
+    eq(t.placed, placedChips(t.bets), tag);
+    for (const b of t.bets) ok(b.units >= 1, `${tag} units`);
+    eq(t.bets.length, settings.level === 'advanced' ? 2 : 1, tag);
+    const covered = t.bets.map((b) => coverage(b.bet));
+    ok(covered.some((c) => c.has(t.number)), `${tag} number ${t.number} not covered`);
+    if (covered.length === 2) {
+      const overlap = [...covered[0]].some((x) => covered[1].has(x));
+      if (overlap) ok(covered.every((c) => c.has(t.number)), `${tag} should hit both bets`);
+    }
+    eq(t.win, winFor(t.bets, t.number).total, tag);
+    ok(t.win > 0, `${tag} win`);
+    if (!settings.specials) ok(t.bets.every((b) => b.bet.kind !== 'special'), `${tag} special without flag`);
+  }
+}
+
+test('generator invariants: Basic', () => checkTasks({ level: 'basic', specials: false }, 11));
+test('generator invariants: Basic with specials', () => checkTasks({ level: 'basic', specials: true }, 12));
+test('generator invariants: Advanced', () => checkTasks({ level: 'advanced', specials: true }, 13));
+
+test('isCorrect for numbers answers', () => {
+  const a = { type: 'numbers', fields: [{ key: 'change' }, { key: 'win' }], correct: { change: 2, win: 44 } };
+  ok(isCorrect(a, { change: 2, win: 44 }));
+  ok(!isCorrect(a, { change: 2, win: 45 }));
+  ok(!isCorrect(a, null));
 });
 
 // ---------- run ----------

@@ -38,6 +38,28 @@ export const menu = {
             },
           ],
         },
+        {
+          id: 'call-bets',
+          title: S.menu.callBets.title,
+          description: S.menu.callBets.description,
+          icon: 'track',
+          children: [
+            {
+              id: 'practice',
+              title: S.menu.callPractice.title,
+              description: S.menu.callPractice.description,
+              icon: 'play',
+              exercise: 'call-bets',
+            },
+            {
+              id: 'reference',
+              title: S.menu.callReference.title,
+              description: S.menu.callReference.description,
+              icon: 'book',
+              view: 'coming-soon',
+            },
+          ],
+        },
       ],
     },
   ],
