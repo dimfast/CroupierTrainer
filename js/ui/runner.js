@@ -112,7 +112,9 @@ export function renderRunner({ path, navigate }) {
       fields = q.answer.type === 'numbers' ? q.answer.fields : [{ key: 'value', label: null }];
       buildFields();
       answerArea.hidden = false;
-      detail.replaceChildren(fields.length > 1 ? h('span', { class: 'prompt-label' }, q.promptLabel) : null);
+      // note: replaceChildren(null) would render the text "null"
+      if (fields.length > 1) detail.replaceChildren(h('span', { class: 'prompt-label' }, q.promptLabel));
+      else detail.replaceChildren();
       inputArea.replaceChildren(keypad);
     }
     renderTyped();

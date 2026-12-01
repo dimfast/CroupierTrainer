@@ -185,7 +185,9 @@ export function renderSimulationRunner({ path, navigate }) {
     phase = 'pause';
     // correct → "✓ Banker wins"; wrong → just the actual result (the message explains)
     verdict.className = `bac-verdict ${correct ? 'is-right' : 'is-neutral'}`;
-    verdict.replaceChildren(correct ? icon('check') : null, h('span', null, T.actions[expected]));
+    const label = h('span', null, T.actions[expected]);
+    if (correct) verdict.replaceChildren(icon('check'), label);
+    else verdict.replaceChildren(label);
     verdict.hidden = false;
     if (correct) {
       timer = setTimeout(nextRound, NEXT_ROUND_MS);
