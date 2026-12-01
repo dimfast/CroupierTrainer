@@ -12,13 +12,27 @@ export const S = {
   loading: 'Loading…',
 
   menu: {
-    roulette: { title: 'Roulette', description: 'Picture bets and call bets' },
+    roulette: { title: 'Roulette', description: 'Picture bets, call bets, payouts' },
     pictureBets: { title: 'Picture Bets', description: 'Practice and reference' },
     practice: { title: 'Practice', description: 'Read the layout, call the payout' },
     reference: { title: 'Reference', description: 'All picture bets with payouts' },
     callBets: { title: 'Call Bets', description: 'Voisins, Tiers, neighbours and more' },
     callPractice: { title: 'Practice', description: 'Count the change and the win' },
     callReference: { title: 'Reference', description: 'Call bets and their layouts' },
+    payouts: { title: 'Payouts', description: 'Random chips around a number' },
+    payoutsPractice: { title: 'Practice', description: 'Count the total payout' },
+    payoutsReference: { title: 'Reference', description: 'Payouts per bet' },
+  },
+
+  payouts: {
+    minChips: 'Min chips',
+    maxChips: 'Max chips',
+    questions: 'Questions',
+    time: 'Time per question (s)',
+    noTimer: 'No timer',
+    prompt: 'Payout?',
+    pictureAlt: 'Chips around the winning number',
+    label: (n) => `${n} chips`,
   },
 
   baccarat: {

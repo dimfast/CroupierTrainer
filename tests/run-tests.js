@@ -16,6 +16,7 @@ import {
   cardValue, handTotal, bankerDraws, createShoe, dealRound, reasonFor, CUT_CARD_FROM_END,
 } from '../js/exercises/baccarat/rules.js';
 import { createSession as createBaccaratSession } from '../js/exercises/baccarat/simulation.js';
+import { createSession as createPayoutsSession, scatterChips, ALL_POSITIONS } from '../js/exercises/roulette/payouts-drill.js';
 
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -283,6 +284,36 @@ test('isCorrect for numbers answers', () => {
   ok(isCorrect(a, { change: 2, win: 44 }));
   ok(!isCorrect(a, { change: 2, win: 45 }));
   ok(!isCorrect(a, null));
+});
+
+// ---------- payouts ----------
+
+test('payouts: 12 positions around a cell', () => {
+  eq(ALL_POSITIONS.length, 12);
+});
+
+test('payouts: scattered chips keep the count, positions are valid and unique', () => {
+  const rng = createRng(31);
+  for (let i = 0; i < 300; i++) {
+    const n = 1 + (i % 50);
+    const chips = scatterChips(n, rng);
+    eq(chips.reduce((s, c) => s + c.count, 0), n);
+    for (const c of chips) ok(BETS[c.bet].positions.includes(c.at), `${c.bet} ${c.at}`);
+    eq(new Set(chips.map((c) => `${c.bet}:${c.at}`)).size, chips.length, 'duplicate position');
+  }
+});
+
+test('payouts: chip count stays in range (min/max swapped too)', async () => {
+  const s = await createPayoutsSession({ minChips: 15, maxChips: 10, questions: 200, time: 30 }, createRng(4));
+  const seen = new Set();
+  for (let i = 0; i < 200; i++) {
+    const q = s.nextQuestion();
+    const n = Number(q.label.split(' ')[0]);
+    ok(n >= 10 && n <= 15, `n=${n}`);
+    seen.add(n);
+    ok(q.breakdown.endsWith(`= ${q.answer.correct}`), q.breakdown);
+  }
+  eq(seen.size, 6);
 });
 
 // ---------- baccarat ----------

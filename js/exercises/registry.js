@@ -23,9 +23,10 @@
 
 import * as pictureBets from './roulette/picture-bets.js';
 import * as callBets from './roulette/call-bets.js';
+import * as payouts from './roulette/payouts-drill.js';
 import * as baccaratSimulation from './baccarat/simulation.js';
 
-const all = [pictureBets, callBets, baccaratSimulation];
+const all = [pictureBets, callBets, payouts, baccaratSimulation];
 
 export const exercises = new Map(all.map((e) => [e.id, e]));
 

@@ -80,6 +80,7 @@ js/
       call-bets-generator.js — генерация заданий (наличные, формулировки, число)
       racetrack-svg.js      — racetrack-подсказка
       call-bets.js          — упражнение Call Bets
+      payouts-drill.js      — упражнение Payouts (случайные фишки вокруг клетки)
     baccarat/
       rules.js              — Punto Banco: очки, правила добора, шуз (burn, cut card), раунд
       cards-svg.js          — карта в SVG

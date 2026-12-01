@@ -60,6 +60,28 @@ export const menu = {
             },
           ],
         },
+        {
+          id: 'payouts',
+          title: S.menu.payouts.title,
+          description: S.menu.payouts.description,
+          icon: 'stack',
+          children: [
+            {
+              id: 'practice',
+              title: S.menu.payoutsPractice.title,
+              description: S.menu.payoutsPractice.description,
+              icon: 'play',
+              exercise: 'payouts',
+            },
+            {
+              id: 'reference',
+              title: S.menu.payoutsReference.title,
+              description: S.menu.payoutsReference.description,
+              icon: 'book',
+              view: 'coming-soon',
+            },
+          ],
+        },
       ],
     },
     {
