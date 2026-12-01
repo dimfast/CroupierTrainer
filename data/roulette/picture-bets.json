@@ -37,6 +37,69 @@
       ]
     },
     {
+      "id": "central-flower-10",
+      "name": "Central Flower 10",
+      "level": "advanced",
+      "payout": 182,
+      "chips": [
+        { "bet": "straight",                          "count": 1 },
+        { "bet": "split",       "at": "top",          "count": 2 },
+        { "bet": "split",       "at": "bottom",       "count": 2 },
+        { "bet": "split",       "at": "left",         "count": 2 },
+        { "bet": "split",       "at": "right",        "count": 2 },
+        { "bet": "street",                            "count": 1 }
+      ]
+    },
+    {
+      "id": "complete-central",
+      "name": "Complete Central",
+      "level": "advanced",
+      "payout": 392,
+      "chips": [
+        { "bet": "straight",                          "count": 1 },
+        { "bet": "split",       "at": "top",          "count": 2 },
+        { "bet": "split",       "at": "bottom",       "count": 2 },
+        { "bet": "split",       "at": "left",         "count": 2 },
+        { "bet": "split",       "at": "right",        "count": 2 },
+        { "bet": "street",                            "count": 3 },
+        { "bet": "corner",      "at": "top-left",     "count": 4 },
+        { "bet": "corner",      "at": "top-right",    "count": 4 },
+        { "bet": "corner",      "at": "bottom-left",  "count": 4 },
+        { "bet": "corner",      "at": "bottom-right", "count": 4 },
+        { "bet": "sixline",     "at": "top",          "count": 6 },
+        { "bet": "sixline",     "at": "bottom",       "count": 6 }
+      ]
+    },
+    {
+      "id": "complete-outside",
+      "name": "Complete Outside",
+      "level": "advanced",
+      "payout": 294,
+      "chips": [
+        { "bet": "straight",                          "count": 1 },
+        { "bet": "split",       "at": "top",          "count": 2 },
+        { "bet": "split",       "at": "bottom",       "count": 2 },
+        { "bet": "split",       "at": "right",        "count": 2 },
+        { "bet": "street",                            "count": 3 },
+        { "bet": "corner",      "at": "top-right",    "count": 4 },
+        { "bet": "corner",      "at": "bottom-right", "count": 4 },
+        { "bet": "sixline",     "at": "top",          "count": 6 },
+        { "bet": "sixline",     "at": "bottom",       "count": 6 }
+      ]
+    },
+    {
+      "id": "complete-line",
+      "name": "Complete Line",
+      "level": "advanced",
+      "payout": 128,
+      "chips": [
+        { "bet": "split",       "at": "top",          "count": 2 },
+        { "bet": "corner",      "at": "top-left",     "count": 4 },
+        { "bet": "corner",      "at": "top-right",    "count": 4 },
+        { "bet": "sixline",     "at": "top",          "count": 6 }
+      ]
+    },
+    {
       "id": "corner-pocket",
       "name": "Corner Pocket",
       "level": "basic",
@@ -65,6 +128,16 @@
         { "bet": "split",       "at": "top",          "count": 1 },
         { "bet": "corner",      "at": "top-right",    "count": 1 },
         { "bet": "sixline",     "at": "top",          "count": 1 }
+      ]
+    },
+    {
+      "id": "five-factorial",
+      "name": "Five Factorial",
+      "level": "advanced",
+      "payout": 120,
+      "chips": [
+        { "bet": "straight",                          "count": 1 },
+        { "bet": "split",       "at": "top",          "count": 5 }
       ]
     },
     {
@@ -149,6 +222,19 @@
       ]
     },
     {
+      "id": "outside-flower-10",
+      "name": "Outside Flower 10",
+      "level": "advanced",
+      "payout": 170,
+      "chips": [
+        { "bet": "straight",                          "count": 1 },
+        { "bet": "split",       "at": "top",          "count": 2 },
+        { "bet": "split",       "at": "bottom",       "count": 2 },
+        { "bet": "split",       "at": "right",        "count": 2 },
+        { "bet": "street",                            "count": 3 }
+      ]
+    },
+    {
       "id": "outside-l",
       "name": "Outside L",
       "level": "basic",
@@ -230,6 +316,19 @@
         { "bet": "corner",      "at": "top-right",    "count": 1 },
         { "bet": "corner",      "at": "bottom-left",  "count": 1 },
         { "bet": "corner",      "at": "bottom-right", "count": 1 }
+      ]
+    },
+    {
+      "id": "x-pattern-x2",
+      "name": "X Pattern x2",
+      "level": "advanced",
+      "payout": 99,
+      "chips": [
+        { "bet": "straight",                          "count": 1 },
+        { "bet": "corner",      "at": "top-left",     "count": 2 },
+        { "bet": "corner",      "at": "top-right",    "count": 2 },
+        { "bet": "corner",      "at": "bottom-left",  "count": 2 },
+        { "bet": "corner",      "at": "bottom-right", "count": 2 }
       ]
     }
   ]
