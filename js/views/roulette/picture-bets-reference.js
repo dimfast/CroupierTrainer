@@ -6,14 +6,13 @@ import { icon } from '../../ui/icons.js';
 import { S } from '../../strings.js';
 import { load, save } from '../../storage.js';
 import { loadPictureBets } from '../../exercises/roulette/picture-bets-data.js';
-import { selectPool } from '../../exercises/roulette/picture-bets.js';
 import { renderPicture } from '../../exercises/roulette/table-svg.js';
 import { BETS, BET_ORDER, chipsPerBet, computePayout } from '../../exercises/roulette/payouts.js';
 
 export const id = 'picture-bets-reference';
 
 const R = S.reference;
-const POOLS = ['basic', 'all'];
+const POOLS = ['basic', 'advanced', 'all'];
 const SORTS = ['name', 'payout'];
 
 const comparators = {
@@ -25,7 +24,7 @@ export function render({ node, trail, parentPath, navigate }) {
   const storageKey = `view:${id}`;
   const saved = load(storageKey) ?? {};
   const state = {
-    pool: POOLS.includes(saved.pool) ? saved.pool : 'basic',
+    pool: POOLS.includes(saved.pool) ? saved.pool : 'all',
     sort: SORTS.includes(saved.sort) ? saved.sort : 'name',
   };
 
@@ -33,8 +32,8 @@ export function render({ node, trail, parentPath, navigate }) {
   let alive = true;
 
   const poolCtl = segmented({
-    label: S.pictureBets.pool,
-    options: POOLS.map((v) => ({ value: v, label: S.pictureBets.pools[v] })),
+    label: R.show,
+    options: POOLS.map((v) => ({ value: v, label: R.pools[v] })),
     get: () => state.pool,
     set: (v) => { state.pool = v; changed(); },
   });
@@ -57,7 +56,8 @@ export function render({ node, trail, parentPath, navigate }) {
   }
 
   function visible() {
-    return selectPool(all, state.pool).slice().sort(comparators[state.sort]);
+    const list = state.pool === 'all' ? all.slice() : all.filter((b) => b.level === state.pool);
+    return list.sort(comparators[state.sort]);
   }
 
   function renderGrid() {
@@ -96,7 +96,9 @@ export function render({ node, trail, parentPath, navigate }) {
     h('header', { class: 'page-head' },
       h('p', { class: 'eyebrow' }, parent?.title ?? S.appTitle),
       h('h1', null, node.title)),
-    h('div', { class: 'ref-controls' }, poolCtl.el, sortCtl.el),
+    h('div', { class: 'ref-controls' },
+      h('div', { class: 'ref-filter' }, h('span', { class: 'ref-filter-label' }, R.show), poolCtl.el),
+      h('div', { class: 'ref-filter' }, h('span', { class: 'ref-filter-label' }, R.sort), sortCtl.el)),
     countEl,
     errorEl,
     grid,

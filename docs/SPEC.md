@@ -41,8 +41,10 @@
 
 ### Reference (Picture Bets)
 - Сетка карточек (2 в ряд): картинка, название, выплата.
-- Переключатели: **Basic only / Basic + Advanced** и сортировка **Name / Payout**;
-  выбор запоминается в `localStorage`. Advanced-карточки помечены тегом.
+- Фильтры с подписями: **Show: Basic / Advanced / All** (по умолчанию All) и
+  **Sort by: Name / Payout**; выбор запоминается в `localStorage`.
+  В режиме All advanced-карточки помечены тегом.
+  (В Practice набор остаётся Basic only / Basic + Advanced.)
 - Тап по карточке — крупный просмотр: картинка, название, выплата и состав
   (`Split 2 × 17 = 34` …, итог). Стрелки ‹ › листают (на компьютере — ← →).
 

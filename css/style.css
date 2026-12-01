@@ -742,6 +742,21 @@ h1 {
 
 .ref-controls { display: flex; flex-direction: column; gap: 8px; }
 
+.ref-filter {
+  display: grid;
+  grid-template-columns: 4.5em minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.ref-filter-label {
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.ref-filter .seg { min-height: 40px; }
+
 .ref-count { margin: 0; font-size: 14px; color: var(--muted); }
 
 .ref-grid {

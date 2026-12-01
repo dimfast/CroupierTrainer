@@ -28,6 +28,8 @@ export const S = {
 
   reference: {
     count: (n) => `${n} picture ${n === 1 ? 'bet' : 'bets'}`,
+    show: 'Show',
+    pools: { basic: 'Basic', advanced: 'Advanced', all: 'All' },
     sort: 'Sort by',
     sorts: { name: 'Name', payout: 'Payout' },
     advanced: 'Adv',
