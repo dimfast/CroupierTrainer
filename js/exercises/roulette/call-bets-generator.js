@@ -118,7 +118,7 @@ export function generateTask(settings, rng) {
     chip,
     cash: cashChips * chip,
     cashChips,
-    phrase,
+    phrase: phrase.charAt(0).toUpperCase() + phrase.slice(1),
     bets: placed,
     number,
     placed: placedCount,

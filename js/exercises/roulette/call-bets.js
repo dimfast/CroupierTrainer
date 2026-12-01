@@ -43,7 +43,7 @@ export async function createSession(settings, rng) {
 
 export function buildQuestion(task, settings) {
   return {
-    label: `“${task.phrase}” · ${money(task.cash)} · chip ${money(task.chip)} · ${task.number}`,
+    label: `${task.phrase} · ${money(task.cash)} · chip ${money(task.chip)} · ${task.number}`,
     promptLabel: T.promptLabel,
     promptKind: 'call',
     renderPrompt: () => renderTask(task, settings.racetrack),
@@ -82,7 +82,7 @@ function renderTask(task, withRacetrack) {
       el('div', 'call-fact',
         el('span', 'call-fact-label', T.number),
         el('span', `ball ball-${colorOf(task.number)}`, String(task.number)))),
-    el('p', 'call-phrase', `“${task.phrase}”`),
+    el('p', 'call-phrase', task.phrase),
     withRacetrack ? el('div', 'call-racetrack', renderRacetrack({ highlight: task.number })) : null,
   );
 }

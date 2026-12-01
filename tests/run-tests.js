@@ -251,6 +251,7 @@ function checkTasks(settings, seed, n = 400) {
     const t = generateTask(settings, rng);
     const tag = `#${i} "${t.phrase}"`;
     ok(CHIP_VALUES.includes(t.chip), `${tag} chip ${t.chip}`);
+    ok(!/^[a-z]/.test(t.phrase) && !/[“”"]/.test(t.phrase), `${tag} capital letter, no quotes`);
     ok(Number.isInteger(t.cashChips) && t.cashChips > 0, `${tag} cash chips`);
     ok(Math.abs(t.cash - t.cashChips * t.chip) < 1e-9, `${tag} cash`);
     ok(t.change >= 0, `${tag} negative change`);
