@@ -2,7 +2,7 @@
 
 export const S = {
   appTitle: 'Croupier Trainer',
-  appTagline: 'Drill payouts until they are automatic.',
+  appTagline: 'Sharpen your dealing skills, one drill at a time.',
 
   back: 'Back',
   start: 'Start',
