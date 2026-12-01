@@ -12,6 +12,10 @@ import {
 } from '../js/exercises/roulette/call-bets-model.js';
 import { generateTask, CHIP_VALUES } from '../js/exercises/roulette/call-bets-generator.js';
 import { isCorrect } from '../js/ui/runner.js';
+import {
+  cardValue, handTotal, bankerDraws, createShoe, dealRound, reasonFor, CUT_CARD_FROM_END,
+} from '../js/exercises/baccarat/rules.js';
+import { createSession as createBaccaratSession } from '../js/exercises/baccarat/simulation.js';
 
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -279,6 +283,79 @@ test('isCorrect for numbers answers', () => {
   ok(isCorrect(a, { change: 2, win: 44 }));
   ok(!isCorrect(a, { change: 2, win: 45 }));
   ok(!isCorrect(a, null));
+});
+
+// ---------- baccarat ----------
+
+const card = (rank, suit = '♠') => ({ rank, suit });
+
+test('baccarat card values and totals', () => {
+  eq(['A', '2', '9', '10', 'J', 'Q', 'K'].map((r) => cardValue(card(r))), [1, 2, 9, 0, 0, 0, 0]);
+  eq(handTotal([card('7'), card('8')]), 5);
+  eq(handTotal([card('K'), card('9')]), 9);
+});
+
+test('banker drawing table', () => {
+  // total → set of P3 values where the banker draws
+  const expected = {
+    0: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 1: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 2: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    3: [0, 1, 2, 3, 4, 5, 6, 7, 9], 4: [2, 3, 4, 5, 6, 7], 5: [4, 5, 6, 7], 6: [6, 7], 7: [],
+  };
+  for (const [t, draws] of Object.entries(expected)) {
+    const got = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter((p3) => bankerDraws(Number(t), p3));
+    eq(got, draws, `banker ${t}`);
+  }
+  eq([0, 1, 2, 3, 4, 5, 6, 7].map((t) => bankerDraws(t, null)), [true, true, true, true, true, true, false, false]);
+});
+
+function shoeFrom(cards) {
+  // no burn, cut far away
+  return { cards, pos: 0, cut: cards.length };
+}
+
+test('dealRound: natural, player stands, both draw', () => {
+  // P K 9 (natural 9) vs B 2 3
+  let r = dealRound(shoeFrom([card('K'), card('2'), card('9'), card('3')]));
+  eq(r.steps, ['natural', 'win-player']);
+  // P 3 3 (6, stands) vs B 2 2 (4) → banker draws 5 → 9
+  r = dealRound(shoeFrom([card('3'), card('2'), card('3'), card('2'), card('5')]));
+  eq(r.steps, ['player-stand', 'banker-draw', 'win-banker']);
+  eq(r.totals, { player: 6, banker: 9 });
+  // P 2 3 (5, draws 8) vs B 3 K (3) → P3 = 8 → banker stands
+  r = dealRound(shoeFrom([card('2'), card('3'), card('3'), card('K'), card('8')]));
+  eq(r.steps, ['player-draw', 'banker-stand', 'tie']);
+  ok(/third card is 8: stands/.test(reasonFor(r, 1)), reasonFor(r, 1));
+});
+
+test('shoe: decks, burn and cut card', () => {
+  for (const decks of [6, 8]) {
+    const shoe = createShoe(decks, createRng(decks));
+    eq(shoe.cards.length, decks * 52);
+    const burn = cardValue(shoe.cards[0]) || 10;
+    eq(shoe.pos, 1 + burn);
+    eq(shoe.cut, decks * 52 - CUT_CARD_FROM_END);
+  }
+});
+
+test('whole shoe simulation stops at the cut card; steps are consistent', async () => {
+  const s = await createBaccaratSession({ decks: '8', wholeShoe: true, rounds: 20 }, createRng(21));
+  let rounds = 0;
+  let r;
+  while ((r = s.nextRound())) {
+    rounds++;
+    ok(r.steps.length === (r.natural ? 2 : 3), 'steps length');
+    ok(['win-player', 'win-banker', 'tie'].includes(r.steps.at(-1)));
+    ok(r.player.length >= 2 && r.player.length <= 3 && r.banker.length <= 3);
+  }
+  ok(rounds > 60 && rounds < 100, `rounds ${rounds}`);
+  eq(s.played, rounds);
+});
+
+test('round limit is respected', async () => {
+  const s = await createBaccaratSession({ decks: '6', wholeShoe: false, rounds: 5 }, createRng(2));
+  let n = 0;
+  while (s.nextRound()) n++;
+  eq(n, 5);
 });
 
 // ---------- run ----------

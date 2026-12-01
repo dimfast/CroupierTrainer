@@ -80,6 +80,11 @@ js/
       call-bets-generator.js — генерация заданий (наличные, формулировки, число)
       racetrack-svg.js      — racetrack-подсказка
       call-bets.js          — упражнение Call Bets
+    baccarat/
+      rules.js              — Punto Banco: очки, правила добора, шуз (burn, cut card), раунд
+      cards-svg.js          — карта в SVG
+      simulation.js         — упражнение Simulation (настройки, сессия)
+      simulation-runner.js  — свой экран прохода (renderRunner)
   views/
     registry.js      — реестр экранов просмотра (справочников) по id + контракт
     coming-soon.js   — заглушка для неготовых разделов
@@ -166,6 +171,15 @@ tests/index.html, tests/run-tests.js
 - Уровни: Basic (одна ставка) / Advanced (две; если пересекаются — число из пересечения).
 - Сами ставки зашиты в `call-bets-model.js` (не в JSON): они стандартные и не редактируются
   пользователем.
+
+## Baccarat
+
+Правила, шуз и поведение экрана — **`docs/baccarat.md`**.
+- Упражнение может экспортировать свой `renderRunner` (так сделана симуляция): раунд —
+  последовательность решений на одном столе, общий раннер для этого не подходит.
+  Такой раннер обязан положить `records` в `store.lastResults` — экран результатов общий
+  (поддерживает `scoreLabel`, `avgLabel`, `extraStats`).
+- Ошибка = неверное нажатие или таймаут; верное действие применяется автоматически.
 
 ## Чего не делать в v0.1
 

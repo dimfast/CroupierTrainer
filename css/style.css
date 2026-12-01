@@ -1017,3 +1017,165 @@ h1 {
 .placeholder-icon svg { width: 28px; height: 28px; }
 .placeholder-card h2 { margin: 0 0 4px; font-family: var(--serif); font-size: 24px; }
 .placeholder-card p { margin: 0; color: var(--muted); }
+
+/* ---------- baccarat simulation ---------- */
+
+.screen-baccarat { gap: 10px; }
+
+.stage-baccarat {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  aspect-ratio: auto;
+  padding: 12px 8px 50px;
+  min-height: 250px;
+}
+
+.hand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.hand-banker { border-left: 1px dashed rgba(255, 255, 255, 0.22); }
+
+.hand-head { display: flex; align-items: center; gap: 8px; min-height: 26px; }
+.hand-name {
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.hand-player .hand-name { color: #a9c6ff; }
+.hand-banker .hand-name { color: #ffb0b0; }
+.hand-total {
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #fbf7ef;
+  color: var(--ink);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.hand-cards { display: flex; gap: 6px; }
+.hand-third { min-height: 56px; display: flex; justify-content: center; }
+
+.card {
+  display: block;
+  width: clamp(46px, 13.5vw, 62px);
+  height: auto;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.3));
+  animation: deal 0.22s ease-out;
+}
+.card-sideways { width: clamp(64px, 19vw, 87px); }
+
+@keyframes deal {
+  from { opacity: 0; transform: translateY(-10px) scale(0.96); }
+}
+
+.bac-verdict {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.96);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  font-weight: 750;
+  white-space: nowrap;
+  animation: rise 0.18s ease-out;
+}
+.bac-verdict svg { width: 18px; height: 18px; }
+.bac-verdict.is-right { color: var(--good); }
+.bac-verdict.is-neutral { color: var(--ink); padding-left: 14px; }
+
+.bac-msg {
+  min-height: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+.bac-msg.is-wrong strong { color: var(--bad); }
+.bac-msg .tap-hint { margin-top: 2px; font-size: 12px; color: var(--line-strong); }
+
+.bac-pad { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
+
+.bac-controls {
+  display: grid;
+  grid-template-columns: 1fr 0.85fr 1fr;
+  gap: 8px;
+}
+.bac-side { display: flex; flex-direction: column; gap: 6px; }
+.bac-side-label,
+.bac-results-label {
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--muted);
+}
+.bac-side-player .bac-side-label { color: #2f5fb3; }
+.bac-side-banker .bac-side-label { color: #b8323a; }
+
+.bac-btn {
+  min-height: 50px;
+  padding: 0 6px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  font-size: 16px;
+  font-weight: 700;
+  transition: background-color 0.12s, color 0.12s, transform 0.08s;
+}
+.bac-btn:active { transform: scale(0.97); }
+.bac-btn.is-player { border-color: rgba(47, 95, 179, 0.4); color: #24508f; }
+.bac-btn.is-banker { border-color: rgba(200, 52, 59, 0.4); color: #a52a30; }
+
+.bac-natural {
+  margin-top: 21px;
+  background: #f5ecd6;
+  border-color: #d9c48f;
+  color: #7a5a17;
+}
+
+.bac-results { display: flex; flex-direction: column; gap: 6px; }
+.bac-results-row {
+  display: grid;
+  grid-template-columns: 1fr 0.85fr 1fr;
+  gap: 8px;
+}
+.bac-win { min-height: 52px; }
+.bac-win.is-player { background: #edf2fb; }
+.bac-win.is-banker { background: #fbeeee; }
+.bac-win.is-tie { background: #e7f3eb; border-color: rgba(31, 122, 73, 0.4); color: #1f6a41; }
+
+/* pressed correctly → darkened */
+.bac-btn.is-done { color: #fff; }
+.bac-btn.is-player.is-done { background: #2f5fb3; border-color: #2f5fb3; }
+.bac-btn.is-banker.is-done { background: #b8323a; border-color: #b8323a; }
+.bac-natural.is-done { background: #8a6418; border-color: #8a6418; }
+.bac-win.is-tie.is-done { background: #1f7a49; border-color: #1f7a49; }
+/* applied automatically after a mistake */
+.bac-btn.is-hint { box-shadow: 0 0 0 3px rgba(184, 134, 43, 0.55); }
+
+.bac-btn.is-wrong { animation: bac-wrong 0.5s ease; }
+@keyframes bac-wrong {
+  0%, 60% { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+  15% { transform: translateX(-4px); }
+  30% { transform: translateX(4px); }
+  45% { transform: translateX(-2px); }
+}

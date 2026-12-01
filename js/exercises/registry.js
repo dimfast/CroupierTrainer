@@ -6,6 +6,8 @@
 //   formats          — supported format ids
 //   createSession(settings, rng) → Promise<{ total, nextQuestion() }>
 //       throws Error with a user-facing message if the run can't start.
+//   renderRunner?    — optional own run screen (e.g. Baccarat simulation); it must
+//       put { records, … } into store.lastResults like ui/runner.js does.
 //
 // Question shape (returned by nextQuestion):
 //   label            — short text for the mistakes list (e.g. picture bet name)
@@ -21,8 +23,9 @@
 
 import * as pictureBets from './roulette/picture-bets.js';
 import * as callBets from './roulette/call-bets.js';
+import * as baccaratSimulation from './baccarat/simulation.js';
 
-const all = [pictureBets, callBets];
+const all = [pictureBets, callBets, baccaratSimulation];
 
 export const exercises = new Map(all.map((e) => [e.id, e]));
 

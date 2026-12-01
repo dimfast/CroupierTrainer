@@ -44,11 +44,12 @@ export function renderResults({ path, navigate }) {
       ring(pct),
       h('div', { class: 'score-text' },
         h('div', { class: 'score-main' }, h('strong', null, String(correct)), h('span', null, ` / ${n}`)),
-        h('div', { class: 'score-sub' }, S.results.correct))),
+        h('div', { class: 'score-sub' }, res.scoreLabel ?? S.results.correct))),
 
     h('section', { class: 'stats' },
+      (res.extraStats ?? []).map((x) => stat(x.label, x.value)),
       stat(S.results.totalTime, formatSeconds(totalMs)),
-      stat(S.results.avgTime, formatSeconds(avgMs))),
+      stat(res.avgLabel ?? S.results.avgTime, formatSeconds(avgMs))),
 
     h('section', { class: 'mistakes' },
       h('h2', { class: 'section-title' }, S.results.mistakes, mistakes.length ? h('span', { class: 'count-badge' }, String(mistakes.length)) : null),

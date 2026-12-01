@@ -29,6 +29,10 @@
     │   ├── [Reference] → пока заглушка «Coming soon»
     │   └── [Back]
     └── [Back]
+└── [Baccarat]          (правила и экран — docs/baccarat.md)
+    ├── [Simulation]    → настройки → симуляция шуза → результаты
+    ├── [Reference]     → пока заглушка «Coming soon»
+    └── [Back]
 ```
 
 ### Масштабируемость меню

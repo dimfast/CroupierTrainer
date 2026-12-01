@@ -62,5 +62,27 @@ export const menu = {
         },
       ],
     },
+    {
+      id: 'baccarat',
+      title: S.baccarat.menu.title,
+      description: S.baccarat.menu.description,
+      icon: 'cards',
+      children: [
+        {
+          id: 'simulation',
+          title: S.baccarat.simulation.title,
+          description: S.baccarat.simulation.description,
+          icon: 'play',
+          exercise: 'baccarat-simulation',
+        },
+        {
+          id: 'reference',
+          title: S.baccarat.reference.title,
+          description: S.baccarat.reference.description,
+          icon: 'book',
+          view: 'coming-soon',
+        },
+      ],
+    },
   ],
 };

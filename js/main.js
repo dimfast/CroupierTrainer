@@ -54,7 +54,7 @@ function route() {
     const sub = rest[0] ?? '';
     if (!exercise) screen = notFound(ctx);
     else if (rest.length > 1 || !['', 'run', 'results'].includes(sub)) { navigate(path, { replace: true }); return; }
-    else if (sub === 'run') screen = renderRunner({ ...ctx, exercise });
+    else if (sub === 'run') screen = (exercise.renderRunner ?? renderRunner)({ ...ctx, exercise });
     else if (sub === 'results') screen = renderResults({ ...ctx, exercise });
     else screen = renderSettings({ ...ctx, exercise });
   } else if (node.view) {
