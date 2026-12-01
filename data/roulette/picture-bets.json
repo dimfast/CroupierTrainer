@@ -1,0 +1,236 @@
+{
+  "pictureBets": [
+    {
+      "id": "blackjack",
+      "name": "Blackjack",
+      "level": "basic",
+      "payout": 21,
+      "chips": [
+        { "bet": "street",                            "count": 1 },
+        { "bet": "sixline",     "at": "top",          "count": 1 },
+        { "bet": "sixline",     "at": "bottom",       "count": 1 }
+      ]
+    },
+    {
+      "id": "bowl",
+      "name": "Bowl",
+      "level": "basic",
+      "payout": 67,
+      "chips": [
+        { "bet": "split",       "at": "left",         "count": 1 },
+        { "bet": "split",       "at": "bottom",       "count": 1 },
+        { "bet": "split",       "at": "right",        "count": 1 },
+        { "bet": "corner",      "at": "bottom-left",  "count": 1 },
+        { "bet": "corner",      "at": "bottom-right", "count": 1 }
+      ]
+    },
+    {
+      "id": "box",
+      "name": "Box",
+      "level": "basic",
+      "payout": 77,
+      "chips": [
+        { "bet": "straight",                          "count": 1 },
+        { "bet": "split",       "at": "top",          "count": 1 },
+        { "bet": "split",       "at": "right",        "count": 1 },
+        { "bet": "corner",      "at": "top-right",    "count": 1 }
+      ]
+    },
+    {
+      "id": "corner-pocket",
+      "name": "Corner Pocket",
+      "level": "basic",
+      "payout": 43,
+      "chips": [
+        { "bet": "straight",                          "count": 1 },
+        { "bet": "corner",      "at": "top-right",    "count": 1 }
+      ]
+    },
+    {
+      "id": "deck-of-cards",
+      "name": "Deck of Cards",
+      "level": "basic",
+      "payout": 52,
+      "chips": [
+        { "bet": "straight",                          "count": 1 },
+        { "bet": "split",       "at": "top",          "count": 1 }
+      ]
+    },
+    {
+      "id": "dirty-thirty",
+      "name": "Dirty Thirty",
+      "level": "basic",
+      "payout": 30,
+      "chips": [
+        { "bet": "split",       "at": "top",          "count": 1 },
+        { "bet": "corner",      "at": "top-right",    "count": 1 },
+        { "bet": "sixline",     "at": "top",          "count": 1 }
+      ]
+    },
+    {
+      "id": "frame",
+      "name": "Frame",
+      "level": "basic",
+      "payout": 100,
+      "chips": [
+        { "bet": "split",       "at": "top",          "count": 1 },
+        { "bet": "split",       "at": "bottom",       "count": 1 },
+        { "bet": "split",       "at": "left",         "count": 1 },
+        { "bet": "split",       "at": "right",        "count": 1 },
+        { "bet": "corner",      "at": "top-left",     "count": 1 },
+        { "bet": "corner",      "at": "top-right",    "count": 1 },
+        { "bet": "corner",      "at": "bottom-left",  "count": 1 },
+        { "bet": "corner",      "at": "bottom-right", "count": 1 }
+      ]
+    },
+    {
+      "id": "full-house",
+      "name": "Full House",
+      "level": "basic",
+      "payout": 135,
+      "chips": [
+        { "bet": "straight",                          "count": 1 },
+        { "bet": "split",       "at": "top",          "count": 1 },
+        { "bet": "split",       "at": "bottom",       "count": 1 },
+        { "bet": "split",       "at": "left",         "count": 1 },
+        { "bet": "split",       "at": "right",        "count": 1 },
+        { "bet": "corner",      "at": "top-left",     "count": 1 },
+        { "bet": "corner",      "at": "top-right",    "count": 1 },
+        { "bet": "corner",      "at": "bottom-left",  "count": 1 },
+        { "bet": "corner",      "at": "bottom-right", "count": 1 }
+      ]
+    },
+    {
+      "id": "h-pattern",
+      "name": "H Pattern",
+      "level": "basic",
+      "payout": 101,
+      "chips": [
+        { "bet": "straight",                          "count": 1 },
+        { "bet": "split",       "at": "left",         "count": 1 },
+        { "bet": "split",       "at": "right",        "count": 1 },
+        { "bet": "corner",      "at": "top-left",     "count": 1 },
+        { "bet": "corner",      "at": "top-right",    "count": 1 },
+        { "bet": "corner",      "at": "bottom-left",  "count": 1 },
+        { "bet": "corner",      "at": "bottom-right", "count": 1 }
+      ]
+    },
+    {
+      "id": "inside-l",
+      "name": "Inside L",
+      "level": "basic",
+      "payout": 60,
+      "chips": [
+        { "bet": "straight",                          "count": 1 },
+        { "bet": "split",       "at": "top",          "count": 1 },
+        { "bet": "corner",      "at": "top-right",    "count": 1 }
+      ]
+    },
+    {
+      "id": "jesus-age",
+      "name": "Jesus Age",
+      "level": "basic",
+      "payout": 33,
+      "chips": [
+        { "bet": "split",       "at": "top",          "count": 1 },
+        { "bet": "corner",      "at": "top-left",     "count": 1 },
+        { "bet": "corner",      "at": "top-right",    "count": 1 }
+      ]
+    },
+    {
+      "id": "lovers",
+      "name": "Lovers",
+      "level": "basic",
+      "payout": 69,
+      "chips": [
+        { "bet": "straight",                          "count": 1 },
+        { "bet": "split",       "at": "left",         "count": 1 },
+        { "bet": "split",       "at": "right",        "count": 1 }
+      ]
+    },
+    {
+      "id": "outside-l",
+      "name": "Outside L",
+      "level": "basic",
+      "payout": 42,
+      "chips": [
+        { "bet": "split",       "at": "top",          "count": 1 },
+        { "bet": "split",       "at": "right",        "count": 1 },
+        { "bet": "corner",      "at": "top-right",    "count": 1 }
+      ]
+    },
+    {
+      "id": "plus-sign",
+      "name": "Plus Sign",
+      "level": "basic",
+      "payout": 103,
+      "chips": [
+        { "bet": "straight",                          "count": 1 },
+        { "bet": "split",       "at": "top",          "count": 1 },
+        { "bet": "split",       "at": "bottom",       "count": 1 },
+        { "bet": "split",       "at": "left",         "count": 1 },
+        { "bet": "split",       "at": "right",        "count": 1 }
+      ]
+    },
+    {
+      "id": "railroad",
+      "name": "Railroad",
+      "level": "basic",
+      "payout": 102,
+      "chips": [
+        { "bet": "straight",                          "count": 1 },
+        { "bet": "split",       "at": "bottom",       "count": 1 },
+        { "bet": "split",       "at": "left",         "count": 1 },
+        { "bet": "split",       "at": "right",        "count": 1 },
+        { "bet": "corner",      "at": "bottom-left",  "count": 1 },
+        { "bet": "corner",      "at": "bottom-right", "count": 1 }
+      ]
+    },
+    {
+      "id": "straight-in",
+      "name": "Straight In",
+      "level": "basic",
+      "payout": 25,
+      "chips": [
+        { "bet": "split",       "at": "top",          "count": 1 },
+        { "bet": "corner",      "at": "top-right",    "count": 1 }
+      ]
+    },
+    {
+      "id": "t-pattern",
+      "name": "T Pattern",
+      "level": "basic",
+      "payout": 86,
+      "chips": [
+        { "bet": "straight",                          "count": 1 },
+        { "bet": "split",       "at": "bottom",       "count": 1 },
+        { "bet": "split",       "at": "left",         "count": 1 },
+        { "bet": "split",       "at": "right",        "count": 1 }
+      ]
+    },
+    {
+      "id": "v-pattern",
+      "name": "V Pattern",
+      "level": "basic",
+      "payout": 51,
+      "chips": [
+        { "bet": "straight",                          "count": 1 },
+        { "bet": "corner",      "at": "top-left",     "count": 1 },
+        { "bet": "corner",      "at": "top-right",    "count": 1 }
+      ]
+    },
+    {
+      "id": "x-pattern",
+      "name": "X Pattern",
+      "level": "basic",
+      "payout": 67,
+      "chips": [
+        { "bet": "straight",                          "count": 1 },
+        { "bet": "corner",      "at": "top-left",     "count": 1 },
+        { "bet": "corner",      "at": "top-right",    "count": 1 },
+        { "bet": "corner",      "at": "bottom-left",  "count": 1 },
+        { "bet": "corner",      "at": "bottom-right", "count": 1 }
+      ]
+    }
+  ]
+}
