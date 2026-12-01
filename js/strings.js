@@ -1,0 +1,83 @@
+// All user-facing text lives here, so the UI can be localized later.
+
+export const S = {
+  appTitle: 'Croupier Trainer',
+  appTagline: 'Drill payouts until they are automatic.',
+
+  back: 'Back',
+  start: 'Start',
+  again: 'Again',
+  ok: 'OK',
+  exit: 'Exit',
+  loading: 'Loading…',
+
+  menu: {
+    roulette: { title: 'Roulette', description: 'Picture bets and payouts' },
+    pictureBets: { title: 'Picture Bets', description: 'Read the layout, call the payout' },
+  },
+
+  run: {
+    exitTitle: 'Leave this run?',
+    exitText: 'Your answers in this run will not be saved.',
+    exitConfirm: 'Leave',
+    exitCancel: 'Keep going',
+    correct: 'Correct',
+    timeUp: 'Time is up',
+    correctAnswer: 'Correct answer',
+    backspace: 'Delete',
+  },
+
+  results: {
+    title: 'Results',
+    correct: 'correct',
+    totalTime: 'Total time',
+    avgTime: 'Avg per question',
+    mistakes: 'Mistakes',
+    noMistakes: 'No mistakes. Clean run!',
+    you: 'You',
+    answer: 'Correct',
+    timedOut: 'time up',
+  },
+
+  errors: {
+    notFound: 'Page not found.',
+  },
+
+  pictureBets: {
+    format: 'Format',
+    formats: {
+      'picture-payout': 'Picture → Payout',
+      'picture-name': 'Picture → Name',
+      'name-payout': 'Name → Payout',
+    },
+    formatHints: {
+      'picture-payout': 'See the layout, type the payout',
+      'picture-name': 'See the layout, pick its name',
+      'name-payout': 'See the name, type the payout',
+    },
+    pool: 'Picture bets',
+    pools: { basic: 'Basic only', all: 'Basic + Advanced' },
+    questions: 'Questions',
+    useAll: 'Use all',
+    time: 'Time per question (s)',
+    noTimer: 'No timer',
+    improper: 'Use improper bets',
+    improperHint: 'Chips of one bet type are moved and stacked between positions',
+    improperOnly: 'Available for Picture → Payout only',
+    poolEmpty: 'There are no picture bets in this set yet.',
+    quizTooSmall: (n) => `Picture → Name needs at least 4 picture bets (this set has ${n}).`,
+    promptPayout: 'Payout?',
+    promptName: 'Which picture bet is this?',
+    nameKicker: 'Picture bet',
+    pictureAlt: 'Roulette picture bet',
+    loadFailed: 'Could not load picture bets data.',
+  },
+};
+
+export function formatSeconds(ms) {
+  const s = ms / 1000;
+  if (s < 60) return `${s.toFixed(1)} s`;
+  const m = Math.floor(s / 60);
+  const rest = Math.round(s - m * 60);
+  return `${m}:${String(rest).padStart(2, '0')}`;
+}

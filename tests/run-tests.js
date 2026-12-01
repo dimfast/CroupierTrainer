@@ -1,0 +1,212 @@
+// Minimal in-browser test runner. Open tests/index.html via a local server.
+
+import { BETS, computePayout, breakdown, shuffleChips, chipsPerBet, hasOutsideLine } from '../js/exercises/roulette/payouts.js';
+import { validatePictureBets, loadPictureBets } from '../js/exercises/roulette/picture-bets-data.js';
+import { createSession, quizOptions, selectPool, settingsSchema } from '../js/exercises/roulette/picture-bets.js';
+import { loadSettings } from '../js/ui/settings-screen.js';
+import { createRng } from '../js/rng.js';
+
+const tests = [];
+const test = (name, fn) => tests.push({ name, fn });
+
+function eq(actual, expected, msg = '') {
+  const a = JSON.stringify(actual);
+  const e = JSON.stringify(expected);
+  if (a !== e) throw new Error(`${msg}\n  expected: ${e}\n  actual:   ${a}`);
+}
+function ok(cond, msg = 'expected true') {
+  if (!cond) throw new Error(msg);
+}
+function throws(fn, re) {
+  try { fn(); } catch (e) {
+    if (re && !re.test(e.message)) throw new Error(`error message did not match ${re}:\n${e.message}`);
+    return;
+  }
+  throw new Error('expected an error');
+}
+
+const entry = (over = {}) => ({
+  id: 'box', name: 'Box', level: 'basic', payout: 77,
+  chips: [
+    { bet: 'straight', count: 1 },
+    { bet: 'split', at: 'top', count: 1 },
+    { bet: 'split', at: 'right', count: 1 },
+    { bet: 'corner', at: 'top-right', count: 1 },
+  ],
+  ...over,
+});
+
+// ---------- payouts ----------
+
+test('bet payouts per chip', () => {
+  eq(Object.fromEntries(Object.entries(BETS).map(([k, v]) => [k, v.payout])),
+    { straight: 35, split: 17, corner: 8, street: 11, sixline: 5 });
+});
+
+test('computePayout and breakdown (pi = 314)', () => {
+  const chips = [
+    { bet: 'straight', at: null, count: 6 },
+    { bet: 'split', at: 'right', count: 2 },
+    { bet: 'corner', at: 'top-right', count: 1 },
+    { bet: 'corner', at: 'bottom-right', count: 1 },
+    { bet: 'street', at: null, count: 4 },
+    { bet: 'sixline', at: 'top', count: 1 },
+    { bet: 'sixline', at: 'bottom', count: 1 },
+  ];
+  eq(computePayout(chips), 314);
+  eq(breakdown(chips), '6×35 + 2×17 + 2×8 + 4×11 + 2×5 = 314');
+  ok(hasOutsideLine(chips));
+});
+
+// ---------- data file ----------
+
+test('data file: every picture bet is valid and payouts match', async () => {
+  const list = await loadPictureBets();
+  ok(list.length > 0, 'no picture bets');
+  for (const b of list) eq(computePayout(b.chips), b.payout, b.id);
+});
+
+test('validator accepts a correct entry and normalizes "at"', () => {
+  const [b] = validatePictureBets({ pictureBets: [entry()] });
+  eq(b.chips[0], { bet: 'straight', at: null, count: 1 });
+});
+
+test('validator: wrong payout', () => {
+  throws(() => validatePictureBets({ pictureBets: [entry({ payout: 70 })] }), /"box": payout is 70 but chips add up to 77/);
+});
+
+test('validator: unknown bet, bad position, "at" on straight', () => {
+  throws(() => validatePictureBets({ pictureBets: [entry({ chips: [{ bet: 'trio', count: 1 }] })] }), /unknown bet "trio"/);
+  throws(() => validatePictureBets({ pictureBets: [entry({ chips: [{ bet: 'split', at: 'top-left', count: 1 }] })] }), /"at" for split/);
+  throws(() => validatePictureBets({ pictureBets: [entry({ chips: [{ bet: 'straight', at: 'center', count: 1 }] })] }), /"straight" has no "at"/);
+});
+
+test('validator: duplicate position, bad count, duplicate id, bad level', () => {
+  throws(() => validatePictureBets({ pictureBets: [entry({ payout: 34, chips: [{ bet: 'split', at: 'top', count: 1 }, { bet: 'split', at: 'top', count: 1 }] })] }), /listed twice/);
+  throws(() => validatePictureBets({ pictureBets: [entry({ chips: [{ bet: 'straight', count: 0 }] })] }), /count must be/);
+  throws(() => validatePictureBets({ pictureBets: [entry(), entry()] }), /duplicate id/);
+  throws(() => validatePictureBets({ pictureBets: [entry({ level: 'pro' })] }), /level must be/);
+});
+
+// ---------- improper bets ----------
+
+test('shuffleChips keeps chip count per bet type and payout', () => {
+  const rng = createRng(42);
+  const chips = validatePictureBets({ pictureBets: [entry({
+    id: 'frame', payout: 100,
+    chips: ['top', 'bottom', 'left', 'right'].map((at) => ({ bet: 'split', at, count: 1 }))
+      .concat(['top-left', 'top-right', 'bottom-left', 'bottom-right'].map((at) => ({ bet: 'corner', at, count: 1 }))),
+  })] })[0].chips;
+  for (let i = 0; i < 200; i++) {
+    const s = shuffleChips(chips, rng);
+    eq(chipsPerBet(s), chipsPerBet(chips));
+    eq(computePayout(s), 100);
+    for (const c of s) ok(BETS[c.bet].positions.includes(c.at), `bad position ${c.bet} ${c.at}`);
+    eq(new Set(s.map((c) => `${c.bet}:${c.at}`)).size, s.length, 'duplicate position');
+  }
+});
+
+test('shuffleChips can both merge and split stacks', () => {
+  const rng = createRng(7);
+  const chips = [{ bet: 'corner', at: 'top-left', count: 3 }, { bet: 'corner', at: 'top-right', count: 3 }];
+  let merged = false;
+  let split = false;
+  for (let i = 0; i < 300; i++) {
+    const s = shuffleChips(chips, rng);
+    if (s.length === 1) merged = true;
+    if (s.length >= 3) split = true;
+  }
+  ok(merged && split, 'expected merged and split layouts');
+});
+
+// ---------- sessions ----------
+
+const sample = validatePictureBets({ pictureBets: [
+  entry({ id: 'a', name: 'A' }),
+  entry({ id: 'b', name: 'B' }),
+  entry({ id: 'c', name: 'C' }),
+  entry({ id: 'd', name: 'D' }),
+  entry({ id: 'e', name: 'E', level: 'advanced' }),
+] });
+const base = { format: 'picture-payout', pool: 'basic', questions: 50, useAll: false, time: 5, noTimer: false, improper: false };
+
+test('pool filter: basic only vs basic + advanced', () => {
+  eq(selectPool(sample, 'basic').map((b) => b.id), ['a', 'b', 'c', 'd']);
+  eq(selectPool(sample, 'all').length, 5);
+});
+
+test('no picture repeats twice in a row', async () => {
+  const s = await createSession(base, createRng(1), sample);
+  let prev = null;
+  for (let i = 0; i < s.total; i++) {
+    const q = s.nextQuestion();
+    ok(q.label !== prev, `repeat at ${i}`);
+    prev = q.label;
+  }
+});
+
+test('use all: every picture exactly once', async () => {
+  const s = await createSession({ ...base, useAll: true, pool: 'all' }, createRng(3), sample);
+  eq(s.total, 5);
+  const labels = Array.from({ length: s.total }, () => s.nextQuestion().label).sort();
+  eq(labels, ['A', 'B', 'C', 'D', 'E']);
+});
+
+test('quiz: 4 unique options including the correct one', async () => {
+  const s = await createSession({ ...base, format: 'picture-name' }, createRng(5), sample);
+  for (let i = 0; i < 20; i++) {
+    const q = s.nextQuestion();
+    eq(q.answer.type, 'choice');
+    eq(q.answer.options.length, 4);
+    eq(new Set(q.answer.options.map((o) => o.value)).size, 4);
+    ok(q.answer.options.some((o) => o.value === q.answer.correct));
+  }
+});
+
+test('quiz needs at least 4 picture bets', async () => {
+  let err = null;
+  try { await createSession({ ...base, format: 'picture-name' }, createRng(1), sample.slice(0, 3)); } catch (e) { err = e; }
+  ok(err && /at least 4/.test(err.message));
+});
+
+test('quizOptions prefers close payouts', () => {
+  const bets = [10, 11, 12, 13, 100, 200, 300, 400].map((p, i) => ({ id: `x${i}`, name: `X${i}`, payout: p }));
+  const opts = quizOptions(bets[0], bets, createRng(9));
+  // wrong options come from the 6 closest payouts, so the farthest (x7) never appears
+  ok(!opts.some((o) => o.value === 'x7'), JSON.stringify(opts));
+  ok(opts.some((o) => o.value === 'x0'));
+});
+
+// ---------- settings ----------
+
+test('loadSettings: defaults, clamping and bad stored values', () => {
+  const d = loadSettings(settingsSchema, null);
+  eq(d, { format: 'picture-payout', pool: 'basic', questions: 10, useAll: false, time: 5, noTimer: false, improper: false });
+  const s = loadSettings(settingsSchema, { format: 'nope', questions: 999, time: 0, useAll: 'yes', improper: true });
+  eq([s.format, s.questions, s.time, s.useAll, s.improper], ['picture-payout', 100, 1, false, true]);
+});
+
+// ---------- run ----------
+
+const resultsEl = document.getElementById('results');
+const summaryEl = document.getElementById('summary');
+let failed = 0;
+for (const t of tests) {
+  const li = document.createElement('li');
+  try {
+    await t.fn();
+    li.className = 'pass';
+    li.textContent = `✓ ${t.name}`;
+  } catch (e) {
+    failed++;
+    li.className = 'fail';
+    li.textContent = `✗ ${t.name}`;
+    const pre = document.createElement('pre');
+    pre.textContent = e.message;
+    li.append(pre);
+  }
+  resultsEl.append(li);
+}
+summaryEl.className = failed ? 'fail' : 'pass';
+summaryEl.textContent = failed ? `${failed} of ${tests.length} failed` : `All ${tests.length} tests passed`;
+document.title = failed ? `FAIL (${failed})` : 'PASS';
