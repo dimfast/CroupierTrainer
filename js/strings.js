@@ -13,7 +13,29 @@ export const S = {
 
   menu: {
     roulette: { title: 'Roulette', description: 'Picture bets and payouts' },
-    pictureBets: { title: 'Picture Bets', description: 'Read the layout, call the payout' },
+    pictureBets: { title: 'Picture Bets', description: 'Practice and reference' },
+    practice: { title: 'Practice', description: 'Read the layout, call the payout' },
+    reference: { title: 'Reference', description: 'All picture bets with payouts' },
+  },
+
+  betNames: {
+    straight: 'Straight up',
+    split: 'Split',
+    corner: 'Corner',
+    street: 'Street',
+    sixline: 'Six line',
+  },
+
+  reference: {
+    count: (n) => `${n} picture ${n === 1 ? 'bet' : 'bets'}`,
+    sort: 'Sort by',
+    sorts: { name: 'Name', payout: 'Payout' },
+    advanced: 'Adv',
+    payout: 'Payout',
+    close: 'Close',
+    prev: 'Previous',
+    next: 'Next',
+    empty: 'There are no picture bets in this set yet.',
   },
 
   run: {

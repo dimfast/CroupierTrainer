@@ -1,11 +1,13 @@
 // Entry point: hash router.
 //   #/                         → root menu
 //   #/roulette                 → submenu
-//   #/roulette/picture-bets    → exercise settings
-//   #/roulette/picture-bets/run, /results → runner, results
+//   #/roulette/picture-bets/practice              → exercise settings
+//   #/roulette/picture-bets/practice/run, /results → runner, results
+//   #/roulette/picture-bets/reference             → view
 
 import { menu } from './menu.js';
 import { getExercise } from './exercises/registry.js';
+import { getView } from './views/registry.js';
 import { S } from './strings.js';
 import { h } from './ui/dom.js';
 import { renderMenu } from './ui/menu-screen.js';
@@ -27,7 +29,7 @@ function resolve(segments) {
   let node = menu;
   const trail = [menu];
   let i = 0;
-  for (; i < segments.length && !node.exercise; i++) {
+  for (; i < segments.length && node.children; i++) {
     const child = node.children?.find((c) => c.id === segments[i]);
     if (!child) return null;
     node = child;
@@ -55,6 +57,10 @@ function route() {
     else if (sub === 'run') screen = renderRunner({ ...ctx, exercise });
     else if (sub === 'results') screen = renderResults({ ...ctx, exercise });
     else screen = renderSettings({ ...ctx, exercise });
+  } else if (node.view) {
+    const view = getView(node.view);
+    if (rest.length) { navigate(path, { replace: true }); return; }
+    screen = view ? view.render(ctx) : notFound(ctx);
   } else {
     if (rest.length) { navigate(path, { replace: true }); return; }
     screen = renderMenu(ctx);

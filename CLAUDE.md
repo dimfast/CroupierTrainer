@@ -62,11 +62,10 @@ js/
   main.js            — запуск, hash-роутер
   menu.js            — конфиг дерева меню (данные)
   strings.js         — все тексты интерфейса (английский), заготовка под локализацию
-  ui/                — общие экраны: меню, настройки, раннер, результаты
   rng.js             — seedable PRNG, shuffle/pick
   storage.js         — localStorage с префиксом и try/catch
   ui/
-    dom.js, icons.js — хелпер h(), модальное подтверждение, SVG-иконки
+    dom.js, icons.js — хелпер h(), модалка/подтверждение, segmented, SVG-иконки
     session.js       — передача данных между экранами (в памяти)
     menu-screen.js, settings-screen.js, runner.js, results-screen.js
   exercises/
@@ -76,20 +75,25 @@ js/
       picture-bets-data.js  — загрузка и валидация JSON
       table-svg.js          — отрисовка клетки и фишек
       picture-bets.js       — упражнение: settingsSchema, createSession, вопросы
+  views/
+    registry.js      — реестр экранов просмотра (справочников) по id + контракт
+    roulette/picture-bets-reference.js — справочник picture bets
 tests/index.html, tests/run-tests.js
 ```
 
-Маршруты: `#/` → меню, `#/roulette/picture-bets` → настройки, `/run` → раннер,
-`/results` → результаты. Раннер и результаты без данных в `ui/session.js`
-(например, после перезагрузки) перекидывают на настройки.
+Маршруты: `#/` → меню, `#/roulette/picture-bets/practice` → настройки, `/run` → раннер,
+`/results` → результаты; `#/roulette/picture-bets/reference` → справочник.
+Раннер и результаты без данных в `ui/session.js` (например, после перезагрузки)
+перекидывают на настройки.
 
 ### Принципы, которые нельзя нарушать
 
-1. **Меню — данные, а не вёрстка.** Узел `menu.js` — либо подменю (`children`),
-   либо упражнение (`exercise: <id>`). Кнопка **Back** добавляется автоматически
-   везде, кроме корня. Новая игра/раздел/упражнение = запись в конфиге + модуль
-   упражнения; код экранов меню не трогаем.
-2. **Hash-роутинг** (`#/roulette/picture-bets`): должны работать браузерная
+1. **Меню — данные, а не вёрстка.** Узел `menu.js` — подменю (`children`),
+   упражнение (`exercise: <id>`) или экран просмотра (`view: <id>`, модуль
+   экспортирует `id` и `render(ctx)`). Кнопка **Back** добавляется автоматически
+   везде, кроме корня. Новая игра/раздел/упражнение = запись в конфиге + модуль;
+   код экранов меню не трогаем. Справочник кладём рядом с упражнением на ту же тему.
+2. **Hash-роутинг** (`#/roulette/picture-bets/practice`): должны работать браузерная
    кнопка «назад», обновление страницы и прямые ссылки.
 3. **Контракт упражнения.** Модуль экспортирует `id`, `title`, `settingsSchema`,
    `formats`, `createSession(settings, rng)` → `{ total, nextQuestion() }`.
@@ -133,7 +137,8 @@ tests/index.html, tests/run-tests.js
   контрольный `payout`) описан в SPEC §6. Не менять формат без согласования.
 - `level`: `"basic"` | `"advanced"`. Настройка **Picture bets**: `Basic only` (по умолчанию)
   или `Basic + Advanced` (все картинки). Advanced отдельно не выбирается.
-- Меню: Roulette → Picture Bets (одно упражнение, id `picture-bets`).
+- Меню: Roulette → Picture Bets → Practice (упражнение `picture-bets`) / Reference
+  (view `picture-bets-reference`). Оба читают один и тот же JSON.
 - Загружать через `fetch` (относительный путь), в т.ч. в тестах.
 - У `straight` и `street` поля `at` нет (одна возможная позиция); указанный `at` у них — ошибка.
 - Валидация при загрузке: неизвестные `bet`/`at`, несоответствие `at` типу ставки,

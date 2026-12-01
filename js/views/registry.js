@@ -1,0 +1,16 @@
+// View registry: id → view module.
+//
+// View module contract (read-only screens such as references):
+//   id
+//   render(ctx) → { el, cleanup? }
+//     ctx = { node, trail, path, parentPath, navigate }
+
+import * as pictureBetsReference from './roulette/picture-bets-reference.js';
+
+const all = [pictureBetsReference];
+
+export const views = new Map(all.map((v) => [v.id, v]));
+
+export function getView(id) {
+  return views.get(id) ?? null;
+}

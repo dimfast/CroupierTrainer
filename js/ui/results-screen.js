@@ -5,7 +5,7 @@ import { S, formatSeconds } from '../strings.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-export function renderResults({ node, path, navigate }) {
+export function renderResults({ path, navigate }) {
   const res = store.lastResults;
   if (!res) {
     queueMicrotask(() => navigate(path, { replace: true }));
@@ -37,7 +37,7 @@ export function renderResults({ node, path, navigate }) {
 
   const el = h('div', { class: 'screen screen-results' },
     h('header', { class: 'page-head' },
-      h('p', { class: 'eyebrow' }, node.title),
+      h('p', { class: 'eyebrow' }, exercise.title),
       h('h1', null, S.results.title)),
 
     h('section', { class: 'score-card' },

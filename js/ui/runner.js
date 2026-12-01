@@ -2,7 +2,7 @@
 // Knows nothing about roulette — it only uses the question shape
 // documented in exercises/registry.js.
 
-import { h, confirmDialog, closeDialog, isDialogOpen } from './dom.js';
+import { h, confirmDialog, closeModal, isDialogOpen } from './dom.js';
 import { icon } from './icons.js';
 import { store } from './session.js';
 import { S } from '../strings.js';
@@ -245,7 +245,7 @@ export function renderRunner({ path, navigate }) {
       cancelAnimationFrame(raf);
       clearTimeout(feedbackTimer);
       document.removeEventListener('keydown', onKey);
-      closeDialog(false);
+      closeModal();
       if (phase !== 'done' && store.activeRun === run) store.activeRun = null;
     },
   };
