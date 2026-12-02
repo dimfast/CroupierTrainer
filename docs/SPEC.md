@@ -35,7 +35,7 @@
     └── [Back]
 └── [Baccarat]          (правила и экран — docs/baccarat.md)
     ├── [Simulation]    → настройки → симуляция шуза → результаты
-    ├── [Reference]     → пока заглушка «Coming soon»
+    ├── [Reference]     → краткие правила + таблица добора банкира (D / ·)
     └── [Back]
 ```
 

@@ -102,7 +102,7 @@ export const menu = {
           title: S.baccarat.reference.title,
           description: S.baccarat.reference.description,
           icon: 'book',
-          view: 'coming-soon',
+          view: 'baccarat-reference',
         },
       ],
     },

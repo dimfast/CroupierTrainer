@@ -90,6 +90,7 @@ js/
     registry.js      — реестр экранов просмотра (справочников) по id + контракт
     coming-soon.js   — заглушка для неготовых разделов
     roulette/picture-bets-reference.js — справочник picture bets
+    baccarat/reference.js — правила баккары и таблица добора банкира
 tests/index.html, tests/run-tests.js
 ```
 
