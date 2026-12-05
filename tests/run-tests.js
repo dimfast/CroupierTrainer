@@ -10,12 +10,18 @@ import { numberDeck, resolveDirection } from '../js/exercises/roulette/wheel-dri
 import { createSession as createColourSession } from '../js/exercises/roulette/wheel-drills/colour.js';
 import { createSession as createSectorSession } from '../js/exercises/roulette/wheel-drills/sector.js';
 import { createSession as createNeighbourSession } from '../js/exercises/roulette/wheel-drills/neighbour.js';
+import { opposite, createSession as createOppositeSession } from '../js/exercises/roulette/wheel-drills/opposite.js';
+import { neighboursRow, createSession as createNeighboursSession } from '../js/exercises/roulette/wheel-drills/neighbours.js';
+import { sequenceRow, createSession as createSequenceSession } from '../js/exercises/roulette/wheel-drills/sequence.js';
+import {
+  gapIndexes, maxGaps, fragmentRow, createSession as createMissingSession,
+} from '../js/exercises/roulette/wheel-drills/missing.js';
 import {
   seriesBet, neighboursBet, finaleBet, twinsBet, mirrorsBet,
   unitChips, coverage, placedChips, winFor,
 } from '../js/exercises/roulette/call-bets-model.js';
 import { generateTask, CHIP_VALUES } from '../js/exercises/roulette/call-bets-generator.js';
-import { isCorrect } from '../js/ui/runner.js';
+import { isCorrect, fieldVerdicts, isComplete } from '../js/ui/runner.js';
 import {
   cardValue, handTotal, bankerDraws, createShoe, dealRound, reasonFor, CUT_CARD_FROM_END,
 } from '../js/exercises/baccarat/rules.js';
@@ -470,6 +476,91 @@ test('neighbour drill: answer is one pocket in the asked direction', async () =>
       const q = s.nextQuestion();
       const n = Number(q.label.split(',')[0]);
       eq(q.answer.correct, stepFrom(n, direction === 'cw' ? 1 : -1));
+    }
+  }
+});
+
+// ---------- wheel drills: several numbers ----------
+
+test('isComplete: wheel numbers auto-advance', () => {
+  for (const d of ['0', '4', '9', '10', '36', '29']) ok(isComplete(d, 36), d);
+  for (const d of ['', '1', '2', '3']) ok(!isComplete(d, 36), d);
+  ok(!isComplete('3', null), 'no max → never complete');
+});
+
+test('unordered numbers: any order, each value counts once', () => {
+  const answer = { type: 'numbers', fields: [{ key: 'a' }, { key: 'b' }], correct: { a: 10, b: 5 }, unordered: true };
+  ok(isCorrect(answer, { a: 5, b: 10 }));
+  ok(isCorrect(answer, { a: 10, b: 5 }));
+  ok(!isCorrect(answer, { a: 10, b: 10 }));
+  eq(fieldVerdicts(answer, { a: 10, b: 10 }), [true, false]);
+  eq(fieldVerdicts(answer, null), [false, false]);
+});
+
+test('opposite: 0 → 10 and 5; every pair is 18/19 pockets away', () => {
+  eq(opposite(0), [10, 5]);
+  eq(opposite(5), [0, 32]);
+  eq(opposite(10), [26, 0]);
+  for (const n of WHEEL) {
+    const [a, b] = opposite(n);
+    eq(stepFrom(a, 1), b);
+    eq(stepFrom(n, 18), a);
+  }
+});
+
+test('neighbours row: fields around the number in wheel order', () => {
+  const { items, correct } = neighboursRow(32, 2);
+  eq(items, [{ field: 'd-2' }, { field: 'd-1' }, 32, { field: 'd1' }, { field: 'd2' }]);
+  eq(correct, { 'd-2': 26, 'd-1': 0, d1: 15, d2: 19 });
+});
+
+test('sequence row: clockwise and counterclockwise', () => {
+  eq(Object.values(sequenceRow(19, 3, 'cw').correct), [4, 21, 2]);
+  eq(Object.values(sequenceRow(0, 3, 'ccw').correct), [26, 3, 35]);
+  eq(sequenceRow(19, 3, 'cw').items[0], 19);
+});
+
+test('missing: gap positions per mode', () => {
+  eq(gapIndexes(5, 1, 'center', createRng(1)), [2]);
+  eq(gapIndexes(5, 2, 'center', createRng(1)), [1, 2]);
+  eq(gapIndexes(6, 2, 'center', createRng(1)), [2, 3]);
+  eq(maxGaps(5, 'inside'), 3);
+  eq(maxGaps(5, 'anywhere'), 4);
+  eq(gapIndexes(5, 9, 'center', createRng(1)).length, 4, 'gaps clamp to length − 1');
+  const rng = createRng(4);
+  for (let i = 0; i < 200; i++) {
+    const inside = gapIndexes(6, 3, 'inside', rng);
+    eq(inside.length, 3);
+    ok(inside.every((x) => x > 0 && x < 5), `inside keeps the ends: ${inside}`);
+    eq(new Set(inside).size, 3);
+    const any = gapIndexes(4, 3, 'anywhere', rng);
+    ok(any.every((x) => x >= 0 && x < 4) && new Set(any).size === 3, `${any}`);
+  }
+});
+
+test('missing: fragment row is a clockwise piece of the wheel', () => {
+  const { items, correct } = fragmentRow(19, 5, [2]);
+  eq(items, [19, 4, { field: 'g2' }, 2, 25]);
+  eq(correct, { g2: 21 });
+});
+
+test('stage 2 sessions build valid numbers answers', async () => {
+  const sessions = [
+    await createOppositeSession({ questions: 5 }, createRng(1)),
+    await createNeighboursSession({ questions: 5, each: 4 }, createRng(1)),
+    await createSequenceSession({ questions: 5, length: 10, direction: 'random' }, createRng(1)),
+    await createMissingSession({ questions: 5, length: 7, gaps: 3, gapPosition: 'anywhere' }, createRng(1)),
+  ];
+  for (const s of sessions) {
+    for (let i = 0; i < 5; i++) {
+      const q = s.nextQuestion();
+      eq(q.answer.type, 'numbers');
+      eq(q.answer.max, 36);
+      const keys = q.answer.fields.map((f) => f.key);
+      eq(q.answer.layout.filter((x) => x.field).map((x) => x.field), keys);
+      ok(keys.every((k) => WHEEL.includes(q.answer.correct[k])), 'correct values are wheel numbers');
+      ok(isCorrect(q.answer, q.answer.correct), 'correct answer is accepted');
+      ok(typeof q.formatAnswer(q.answer.correct) === 'string');
     }
   }
 });

@@ -83,7 +83,8 @@ js/
       call-bets.js          — упражнение Call Bets
       payouts-drill.js      — упражнение Payouts (случайные фишки вокруг клетки)
       wheel-drills/         — упражнения раздела Wheel (common.js — общие настройки,
-                              колода чисел без повторов, текстовый промпт; colour, sector, neighbour)
+                              колода чисел без повторов, текстовый промпт, chainAnswer — ряд полей;
+                              colour, sector, neighbour, opposite, neighbours, sequence, missing)
     baccarat/
       rules.js              — Punto Banco: очки, правила добора, шуз (burn, cut card), раунд
       cards-svg.js          — карта в SVG
@@ -185,6 +186,9 @@ tests/index.html, tests/run-tests.js
 - Сектора — в `wheel.js` (`SECTORS`), справочник и упражнения берут их оттуда.
 - Числа в одном проходе не повторяются (`numberDeck`). По часовой = порядок `WHEEL`.
 - Визуальные упражнения — на racetrack; круглое колесо только в справочнике.
+- Ответ из нескольких чисел — тип `numbers` с опциями раннера `max` (автопереход: поле
+  готово, когда следующая цифра не влезает в 36), `layout` (поля в ряд между показанными
+  числами) и `unordered` (пара Opposite в любом порядке).
 
 ## Baccarat
 

@@ -7,12 +7,34 @@ import { shuffle, randInt } from '../../../rng.js';
 
 const T = S.wheel;
 
-export const questionsField = { key: 'questions', type: 'number', label: T.questions, default: 20, min: 1, max: 100 };
+export function questionsFieldWith(def) {
+  return { key: 'questions', type: 'number', label: T.questions, default: def, min: 1, max: 100 };
+}
 
-export const timeField = {
-  key: 'time', type: 'number', label: T.time, default: 10, min: 1, max: 300,
-  toggle: { key: 'noTimer', label: T.noTimer, default: false },
-};
+export function timeFieldWith(def) {
+  return {
+    key: 'time', type: 'number', label: T.time, default: def, min: 1, max: 300,
+    toggle: { key: 'noTimer', label: T.noTimer, default: false },
+  };
+}
+
+export const questionsField = questionsFieldWith(20);
+export const timeField = timeFieldWith(10);
+
+/** Largest number on the wheel: a typed field is complete once no digit can follow. */
+export const MAX_NUMBER = 36;
+
+/**
+ * A row of numbers where some are typed: items are numbers or field keys.
+ * Returns the runner's `numbers` answer pieces and a formatter for the row.
+ */
+export function chainAnswer(items, correct, { unordered = false } = {}) {
+  const fields = items.filter((x) => typeof x === 'object').map((x) => ({ key: x.field, label: null }));
+  const layout = items.map((x) => (typeof x === 'object' ? x : { text: String(x) }));
+  const answer = { type: 'numbers', fields, layout, correct, max: MAX_NUMBER, unordered };
+  const format = (v) => items.map((x) => (typeof x === 'object' ? v[x.field] : x)).join(' – ');
+  return { answer, format };
+}
 
 export const directionField = {
   key: 'direction', type: 'choice', display: 'segmented', label: T.direction, default: 'random',
@@ -42,7 +64,7 @@ export function numberDeck(rng) {
   };
 }
 
-/** Big number on the felt with a small caption above it and optional content below. */
+/** Big number on the felt (if any) with a small caption above it and optional content below. */
 export function renderNumberPrompt(kicker, number, below = null) {
   const wrap = document.createElement('div');
   wrap.className = 'prompt-name';
@@ -52,7 +74,8 @@ export function renderNumberPrompt(kicker, number, below = null) {
   const n = document.createElement('span');
   n.className = 'prompt-title prompt-number';
   n.textContent = String(number);
-  wrap.append(k, n);
+  wrap.append(k);
+  if (number != null) wrap.append(n);
   if (below) wrap.append(below);
   return wrap;
 }

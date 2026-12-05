@@ -5,7 +5,11 @@
 // Answer types:
 //   number  — one value typed on the keypad
 //   numbers — several values (e.g. Change and Win); OK moves to the next
-//             empty field, the answer is checked once all are filled
+//             empty field, the answer is checked once all are filled.
+//             Options: `max` — a field is complete as soon as no further digit
+//             can fit (then the cursor moves on, and the last field submits);
+//             `layout` — fields in a row between fixed items, e.g. `19 [ ] [ ]`;
+//             `unordered` — values are compared as a set (any order).
 //   choice  — tap one of the options
 
 import { h, confirmDialog, closeModal, isDialogOpen } from './dom.js';
@@ -20,8 +24,30 @@ const MAX_DIGITS = 5;
 
 export function isCorrect(answer, value) {
   if (value == null) return false;
-  if (answer.type === 'numbers') return answer.fields.every((f) => value[f.key] === answer.correct[f.key]);
+  if (answer.type === 'numbers') {
+    if (answer.unordered) return fieldVerdicts(answer, value).every(Boolean);
+    return answer.fields.every((f) => value[f.key] === answer.correct[f.key]);
+  }
   return value === answer.correct;
+}
+
+/** Per-field correctness of a `numbers` answer (each correct value matches once if unordered). */
+export function fieldVerdicts(answer, value) {
+  if (value == null) return answer.fields.map(() => false);
+  if (!answer.unordered) return answer.fields.map((f) => value[f.key] === answer.correct[f.key]);
+  const pool = answer.fields.map((f) => answer.correct[f.key]);
+  return answer.fields.map((f) => {
+    const i = pool.indexOf(value[f.key]);
+    if (i === -1) return false;
+    pool.splice(i, 1);
+    return true;
+  });
+}
+
+/** True when no further digit can be appended without exceeding max. */
+export function isComplete(digits, max) {
+  if (max == null || !digits) return false;
+  return digits === '0' || digits.length >= String(max).length || Number(`${digits}0`) > max;
 }
 
 export function renderRunner({ path, navigate }) {
@@ -39,6 +65,8 @@ export function renderRunner({ path, navigate }) {
   let q = null;
   let phase = 'answer'; // 'answer' | 'feedback' | 'done'
   let fields = [];      // [{ key, label }] for number answers
+  let layout = null;    // [{ field: key } | { text }] for a row of fields
+  let max = null;       // largest value of one field (auto-advance), or null
   let typed = {};       // key → digits
   let active = 0;
   let fieldEls = [];
@@ -110,10 +138,12 @@ export function renderRunner({ path, navigate }) {
       inputArea.replaceChildren(choicesFor(q));
     } else {
       fields = q.answer.type === 'numbers' ? q.answer.fields : [{ key: 'value', label: null }];
+      layout = q.answer.layout ?? null;
+      max = q.answer.max ?? null;
       buildFields();
       answerArea.hidden = false;
       // note: replaceChildren(null) would render the text "null"
-      if (fields.length > 1) detail.replaceChildren(h('span', { class: 'prompt-label' }, q.promptLabel));
+      if (fields.length > 1 || layout) detail.replaceChildren(h('span', { class: 'prompt-label' }, q.promptLabel));
       else detail.replaceChildren();
       inputArea.replaceChildren(keypad);
     }
@@ -124,6 +154,19 @@ export function renderRunner({ path, navigate }) {
   }
 
   function buildFields() {
+    if (layout) {
+      fieldEls = fields.map((f, i) =>
+        h('button', {
+          type: 'button', class: 'chain-field', 'aria-label': f.label ?? `${i + 1}`,
+          onclick: () => { if (phase === 'answer') { active = i; renderTyped(); updateKeys(); } },
+        }));
+      const byKey = new Map(fields.map((f, i) => [f.key, fieldEls[i]]));
+      answerArea.className = 'answer-area answer-chain';
+      answerArea.replaceChildren(...layout.map((item) => (item.field != null
+        ? byKey.get(item.field)
+        : h('span', { class: 'chain-fixed' }, item.text))));
+      return;
+    }
     if (fields.length === 1) {
       fieldEls = [h('div', { class: 'answer-display' })];
       answerArea.className = 'answer-area';
@@ -140,6 +183,13 @@ export function renderRunner({ path, navigate }) {
 
   function renderTyped() {
     if (!fields.length) return;
+    if (layout) {
+      fields.forEach((f, i) => {
+        fieldEls[i].classList.toggle('is-active', phase === 'answer' && i === active);
+        fieldEls[i].replaceChildren(h('span', { class: 'typed' }, typed[f.key] ?? ''));
+      });
+      return;
+    }
     if (fields.length === 1) {
       const v = typed.value;
       fieldEls[0].replaceChildren(v
@@ -195,7 +245,23 @@ export function renderRunner({ path, navigate }) {
       active = next;
     } else if (k === 'back') {
       if (cur) typed[f.key] = cur.slice(0, -1);
-      else if (active > 0) active -= 1;
+      else if (active > 0) {
+        active -= 1;
+        // with auto-advance the previous field is complete: delete into it right away
+        const prev = fields[active].key;
+        if (max != null && typed[prev]) typed[prev] = typed[prev].slice(0, -1);
+      }
+    } else if (max != null) {
+      // a complete value is replaced by the new digit
+      const next = isComplete(cur, max) ? k : cur + k;
+      if (Number(next) > max) return;
+      typed[f.key] = next;
+      if (isComplete(next, max)) {
+        const empty = fields.findIndex((x, i) => i > active && !typed[x.key]);
+        const any = empty !== -1 ? empty : fields.findIndex((x) => !typed[x.key]);
+        if (any === -1) { renderTyped(); submit(collect()); return; }
+        active = any;
+      }
     } else if (cur.length < MAX_DIGITS) {
       typed[f.key] = cur === '0' ? k : cur + k;
     }
@@ -204,7 +270,7 @@ export function renderRunner({ path, navigate }) {
   }
 
   function collect() {
-    if (fields.length === 1) return Number(typed.value);
+    if (q.answer.type !== 'numbers') return Number(typed.value);
     return Object.fromEntries(fields.map((f) => [f.key, Number(typed[f.key])]));
   }
 
@@ -219,7 +285,7 @@ export function renderRunner({ path, navigate }) {
     showFeedback(value, correct, timedOut);
     updateKeys();
     skipReadyAt = performance.now() + 250;
-    const ms = fields.length > 1 ? FEEDBACK_MS_MULTI : FEEDBACK_MS;
+    const ms = fields.length > 1 || layout ? FEEDBACK_MS_MULTI : FEEDBACK_MS;
     feedbackTimer = setTimeout(advance, correct ? ms.correct : ms.wrong);
   }
 
@@ -247,16 +313,20 @@ export function renderRunner({ path, navigate }) {
       return;
     }
 
-    if (fields.length === 1) {
+    if (q.answer.type !== 'numbers') {
       fieldEls[0].className = `answer-display ${verdict}`;
       fieldEls[0].replaceChildren(h('span', { class: 'typed' }, timedOut ? '—' : String(value)));
       return;
     }
     renderTyped();
+    const verdicts = fieldVerdicts(q.answer, timedOut ? null : value);
     fields.forEach((f, i) => {
-      const ok = !timedOut && value?.[f.key] === q.answer.correct[f.key];
-      fieldEls[i].classList.add(ok ? 'is-correct' : 'is-wrong');
+      fieldEls[i].classList.add(verdicts[i] ? 'is-correct' : 'is-wrong');
       fieldEls[i].disabled = true;
+      // in a row of fields, a wrong positional answer shows the right number under it
+      if (layout && !verdicts[i] && !q.answer.unordered) {
+        fieldEls[i].append(h('span', { class: 'chain-fix' }, String(q.answer.correct[f.key])));
+      }
     });
   }
 

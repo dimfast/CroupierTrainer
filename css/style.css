@@ -945,6 +945,42 @@ h1 {
 .answer-field.is-wrong { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
 .answer-field:disabled { opacity: 1; }
 
+/* a row of number fields between fixed numbers (wheel drills) */
+.answer-chain {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+.chain-field, .chain-fixed {
+  flex: 1 1 0;
+  min-width: 34px;
+  max-width: 58px;
+  height: 56px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.chain-field {
+  padding: 0;
+  background: var(--surface);
+  border: 1.5px solid var(--line-strong);
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+.chain-field .typed { line-height: 1; }
+.chain-field.is-active { border-color: var(--brand); background: var(--brand-soft); box-shadow: 0 0 0 3px rgba(29, 92, 59, 0.12); }
+.chain-field.is-correct { background: var(--good-soft); border-color: var(--good); color: var(--good); }
+.chain-field.is-wrong { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+.chain-field:disabled { opacity: 1; }
+.chain-fix { margin-top: 2px; font-size: 13px; font-weight: 700; color: var(--good); line-height: 1; }
+.chain-fixed { color: var(--muted); background: var(--surface-press); }
+
 .feedback-detail .breakdown { white-space: pre-line; }
 .feedback-detail .tap-hint {
   margin-top: 4px;

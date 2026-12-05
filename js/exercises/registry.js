@@ -16,7 +16,8 @@
 //   promptKind       — 'picture' | 'text'
 //   renderThumb()    — small element for the results list, or null
 //   answer           — { type: 'number', correct }
-//                    | { type: 'numbers', fields: [{key, label}], correct: {key: number} }
+//                    | { type: 'numbers', fields: [{key, label}], correct: {key: number},
+//                        max?, layout?, unordered? }   (see ui/runner.js)
 //                    | { type: 'choice', options: [{value, label, tone?}], correct }
 //                      (tone → extra class `choice-<tone>` on the button, e.g. a colour swatch)
 //   formatAnswer(v)  — display text for an answer value
@@ -28,9 +29,14 @@ import * as payouts from './roulette/payouts-drill.js';
 import * as wheelColour from './roulette/wheel-drills/colour.js';
 import * as wheelSector from './roulette/wheel-drills/sector.js';
 import * as wheelNeighbour from './roulette/wheel-drills/neighbour.js';
+import * as wheelOpposite from './roulette/wheel-drills/opposite.js';
+import * as wheelNeighbours from './roulette/wheel-drills/neighbours.js';
+import * as wheelSequence from './roulette/wheel-drills/sequence.js';
+import * as wheelMissing from './roulette/wheel-drills/missing.js';
 import * as baccaratSimulation from './baccarat/simulation.js';
 
-const all = [pictureBets, callBets, payouts, wheelColour, wheelSector, wheelNeighbour, baccaratSimulation];
+const all = [pictureBets, callBets, payouts, wheelColour, wheelSector, wheelNeighbour,
+  wheelOpposite, wheelNeighbours, wheelSequence, wheelMissing, baccaratSimulation];
 
 export const exercises = new Map(all.map((e) => [e.id, e]));
 
