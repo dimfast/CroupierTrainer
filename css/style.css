@@ -981,15 +981,15 @@ h1 {
 .chain-fix { margin-top: 2px; font-size: 13px; font-weight: 700; color: var(--good); line-height: 1; }
 .chain-fixed { color: var(--muted); background: var(--surface-press); }
 
-/* Find on racetrack: the number and a vertical tap track on the felt */
+/* Find on racetrack: the number and a tap racetrack on the felt */
 .stage-track {
   aspect-ratio: auto;
-  padding: 10px 12px 14px;
+  padding: 14px 10px;
 }
-.find-card { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+.find-card { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
 .find-head { display: flex; align-items: baseline; gap: 12px; }
 .find-number {
-  font-size: 40px;
+  font-size: 44px;
   font-weight: 800;
   line-height: 1;
   color: #fbf7ef;
@@ -997,13 +997,30 @@ h1 {
 }
 .tap-track {
   display: block;
-  height: clamp(340px, calc(100dvh - 270px), 620px);
-  width: auto;
-  max-width: 100%;
+  width: 100%;
+  height: auto;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-.tt-cell { cursor: pointer; }
+.tap-track .rt-cell { cursor: pointer; }
+.find-rotate-hint { display: none; font-size: 13px; color: rgba(251, 247, 239, 0.75); text-align: center; }
+@media (orientation: portrait) {
+  .find-rotate-hint { display: block; }
+}
+/* Phone held sideways: a wide, compact run screen so the cells are big enough to tap */
+@media (orientation: landscape) and (max-height: 520px) {
+  #app:has(.stage-track) {
+    max-width: 980px;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 8px);
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+  }
+  .screen-run:has(.stage-track) { gap: 6px; }
+  .screen-run:has(.stage-track) .feedback-detail { min-height: 0; }
+  .stage-track { padding: 8px 10px 10px; }
+  .stage-track .find-card { gap: 4px; }
+  .stage-track .find-number { font-size: 32px; }
+  .stage-track .tap-track { max-height: calc(100dvh - 150px); width: auto; max-width: 100%; }
+}
 
 .feedback-detail .breakdown { white-space: pre-line; }
 .feedback-detail .tap-hint {

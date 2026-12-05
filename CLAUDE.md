@@ -79,7 +79,7 @@ js/
       wheel-svg.js          — круглое колесо с секторами (справочник)
       call-bets-model.js    — составы call bets, размещение фишек, расчёт выигрыша
       call-bets-generator.js — генерация заданий (наличные, формулировки, число)
-      racetrack-svg.js      — racetrack-подсказка + вертикальный racetrack для тапа (renderTapTrack)
+      racetrack-svg.js      — racetrack: подсказка (renderRacetrack) и для тапа (renderTapTrack)
       call-bets.js          — упражнение Call Bets
       payouts-drill.js      — упражнение Payouts (случайные фишки вокруг клетки)
       wheel-drills/         — упражнения раздела Wheel (common.js — общие настройки,
@@ -190,7 +190,8 @@ tests/index.html, tests/run-tests.js
   готово, когда следующая цифра не влезает в 36), `layout` (поля в ряд между показанными
   числами) и `unordered` (пара Opposite в любом порядке).
 - Find on racetrack — тип ответа `pick`: промпт сам ловит тап (`renderPrompt({ pick })`),
-  результат рисует `showResult(value, timedOut)`. Racetrack вертикальный, 0 сверху.
+  результат рисует `showResult(value, timedOut)`. Racetrack горизонтальный; для телефона боком
+  отдельная компактная раскладка (`@media (orientation: landscape) and (max-height: 520px)`).
 
 ## Baccarat
 

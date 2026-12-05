@@ -1,5 +1,6 @@
 // Wheel drill: a number is shown, tap its cell on a racetrack with closed cells.
-// Numbers don't repeat in a run; with Keep found open, found numbers stay visible.
+// Numbers don't repeat in a run; with Keep found open, every number already asked
+// (found or missed) stays visible for the rest of the run.
 
 import { S } from '../../../strings.js';
 import { WHEEL } from '../wheel.js';
@@ -50,8 +51,8 @@ export async function createSession(settings, rng) {
         formatAnswer: (v) => String(v),
         breakdown: '',
         showResult(value, timedOut) {
+          if (settings.keepOpen) found.add(n);
           if (!timedOut && value === n) {
-            if (settings.keepOpen) found.add(n);
             track?.reveal(n, 'found');
             return;
           }
@@ -75,6 +76,9 @@ function renderFindCard(n, trackEl) {
   num.className = 'find-number';
   num.textContent = String(n);
   head.append(k, num);
-  wrap.append(head, trackEl);
+  const hint = document.createElement('span');
+  hint.className = 'find-rotate-hint';
+  hint.textContent = T.rotateHint;
+  wrap.append(head, trackEl, hint);
   return wrap;
 }

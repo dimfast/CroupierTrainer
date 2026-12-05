@@ -576,8 +576,8 @@ test('find: distinct numbers, count or whole wheel', () => {
   eq([...all].sort((a, b) => a - b), [...WHEEL].sort((a, b) => a - b));
 });
 
-test('find: keep found open shows only correctly found numbers', async () => {
-  const openCells = (el) => [...el.querySelectorAll('.tt-cell')].filter((g) => g.getAttribute('aria-label') !== 'Closed cell').length;
+test('find: keep found open keeps every asked number open, found or missed', async () => {
+  const openCells = (el) => [...el.querySelectorAll('.rt-cell')].filter((g) => g.getAttribute('aria-label') !== 'Closed cell').length;
   for (const keepOpen of [true, false]) {
     const s = await createFindSession({ count: 3, wholeWheel: false, keepOpen }, createRng(2));
     eq(s.total, 3);
@@ -588,7 +588,9 @@ test('find: keep found open shows only correctly found numbers', async () => {
     eq(openCells(q2.renderPrompt({})), keepOpen ? 1 : 0);
     q2.showResult(q2.answer.correct === 0 ? 1 : 0, false); // wrong
     const q3 = s.nextQuestion();
-    eq(openCells(q3.renderPrompt({})), keepOpen ? 1 : 0);
+    eq(openCells(q3.renderPrompt({})), keepOpen ? 2 : 0);
+    q3.showResult(null, true); // timed out
+    eq(s.total, 3);
   }
 });
 
@@ -598,9 +600,9 @@ test('find: racetrack has 37 cells, tapping reports the number', () => {
   return s.then((sess) => {
     const q = sess.nextQuestion();
     const el = q.renderPrompt({ pick: (v) => { tapped = v; } });
-    const cells = el.querySelectorAll('.tt-cell');
+    const cells = el.querySelectorAll('.rt-cell');
     eq(cells.length, 37);
-    el.querySelector('.tt-cell[data-n="17"]').dispatchEvent(new MouseEvent('click'));
+    el.querySelector('.rt-cell[data-n="17"]').dispatchEvent(new MouseEvent('click'));
     eq(tapped, 17);
   });
 });

@@ -71,9 +71,10 @@ export const S = {
     numbers: 'Numbers',
     wholeWheel: 'Whole wheel',
     keepOpen: 'Keep found open',
-    keepOpenHint: 'Found numbers stay visible on the racetrack',
+    keepOpenHint: 'Numbers already asked stay visible on the racetrack',
     findKicker: 'Find',
     findPrompt: 'Tap the number on the racetrack',
+    rotateHint: 'Turn your phone sideways for bigger cells',
     wheelLine: (numbers) => `${numbers.join(' – ')}  (clockwise →)`,
     ref: {
       wheelTitle: 'The wheel',
