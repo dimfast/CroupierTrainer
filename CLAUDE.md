@@ -84,7 +84,8 @@ js/
       payouts-drill.js      — упражнение Payouts (случайные фишки вокруг клетки)
       wheel-drills/         — упражнения раздела Wheel (common.js — общие настройки,
                               колода чисел без повторов, текстовый промпт, chainAnswer — ряд полей;
-                              colour, sector, neighbour, opposite, neighbours, sequence, missing, find)
+                              colour, sector, neighbour (Next number), opposite, neighbours (Neighbours each side),
+                              sequence, missing, find, name)
     baccarat/
       rules.js              — Punto Banco: очки, правила добора, шуз (burn, cut card), раунд
       cards-svg.js          — карта в SVG
@@ -190,7 +191,8 @@ tests/index.html, tests/run-tests.js
   готово, когда следующая цифра не влезает в 36), `layout` (поля в ряд между показанными
   числами) и `unordered` (пара Opposite в любом порядке).
 - Find on racetrack — тип ответа `pick`: промпт сам ловит тап (`renderPrompt({ pick })`),
-  результат рисует `showResult(value, timedOut)`. Racetrack горизонтальный; для телефона боком
+  результат рисует `showResult(value, timedOut)` (раннер вызывает его для любого типа ответа;
+  Name on racetrack так открывает отмеченную ячейку). Racetrack горизонтальный; для телефона боком
   отдельная компактная раскладка (`@media (orientation: landscape) and (max-height: 520px)`).
 
 ## Baccarat

@@ -110,31 +110,44 @@ export function renderRacetrack({ highlight } = {}) {
   return svg;
 }
 
-const RING = { found: '#7fe0a6', wrong: '#ff8a80', answer: '#f1cf72' };
+const RING = { found: '#7fe0a6', wrong: '#ff8a80', answer: '#f1cf72', target: '#f1cf72' };
 
 /**
- * Racetrack for tapping (Find on racetrack): closed cells, open ones show colour and number.
+ * Racetrack with closed cells (Find / Name on racetrack); open ones show colour and number.
  * @param {object} opts
  * @param {Set<number>} [opts.open] numbers shown from the start
- * @param {(n:number)=>void} [opts.onTap]
+ * @param {(n:number)=>void} [opts.onTap] makes the cells tappable
+ * @param {number} [opts.target] a cell marked with a pulsing ring (still closed)
  * @returns {{ el: SVGElement, reveal(n:number, state:'found'|'wrong'|'answer'): void }}
  */
-export function renderTapTrack({ open = new Set(), onTap } = {}) {
-  const svg = s('svg', { viewBox: `-3 -3 ${W + 6} ${H + 6}`, class: 'racetrack tap-track', role: 'group', 'aria-label': 'Racetrack' });
+export function renderTapTrack({ open = new Set(), onTap, target } = {}) {
+  const svg = s('svg', {
+    viewBox: `-3 -3 ${W + 6} ${H + 6}`, class: `racetrack tap-track${onTap ? ' is-tappable' : ''}`,
+    role: 'group', 'aria-label': 'Racetrack',
+  });
   drawBase(svg);
   const byNumber = new Map();
   for (const c of cells()) {
     const cell = drawCell(c, open.has(c.n));
-    cell.g.setAttribute('role', 'button');
-    if (onTap) cell.g.addEventListener('click', () => onTap(c.n));
+    if (onTap) {
+      cell.g.setAttribute('role', 'button');
+      cell.g.addEventListener('click', () => onTap(c.n));
+    }
     svg.append(cell.g);
     byNumber.set(c.n, cell);
+  }
+  let targetRing = null;
+  if (target != null && byNumber.has(target)) {
+    targetRing = ring(byNumber.get(target).c, RING.target);
+    targetRing.setAttribute('class', 'rt-target');
+    svg.append(targetRing);
   }
   return {
     el: svg,
     reveal(n, state) {
       const cell = byNumber.get(n);
       if (!cell) return;
+      if (n === target) targetRing?.remove();
       paintCell(cell, true);
       svg.append(ring(cell.c, RING[state]));
     },

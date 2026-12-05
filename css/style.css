@@ -1002,7 +1002,10 @@ h1 {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-.tap-track .rt-cell { cursor: pointer; }
+.tap-track.is-tappable .rt-cell { cursor: pointer; }
+.tap-track .rt-target { animation: target-pulse 1.1s ease-in-out infinite; }
+@keyframes target-pulse { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .tap-track .rt-target { animation: none; } }
 .find-rotate-hint { display: none; font-size: 13px; color: rgba(251, 247, 239, 0.75); text-align: center; }
 @media (orientation: portrait) {
   .find-rotate-hint { display: block; }
@@ -1020,6 +1023,27 @@ h1 {
   .stage-track .find-card { gap: 4px; }
   .stage-track .find-number { font-size: 32px; }
   .stage-track .tap-track { max-height: calc(100dvh - 150px); width: auto; max-width: 100%; }
+
+  /* with a keypad (Name on racetrack): typed number and one row of keys under the track */
+  .screen-run:has(.stage-track):has(.keypad) {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    grid-template-areas: "bar bar" "timer timer" "stage stage" "answer input" "detail detail";
+    align-content: start;
+    column-gap: 8px;
+  }
+  .screen-run:has(.stage-track):has(.keypad) > .run-bar { grid-area: bar; }
+  .screen-run:has(.stage-track):has(.keypad) > .track { grid-area: timer; }
+  .screen-run:has(.stage-track):has(.keypad) > .stage { grid-area: stage; }
+  .screen-run:has(.stage-track):has(.keypad) > .answer-area { grid-area: answer; }
+  .screen-run:has(.stage-track):has(.keypad) > .feedback-detail { grid-area: detail; }
+  .screen-run:has(.stage-track):has(.keypad) > .input-area { grid-area: input; margin-top: 0; }
+  .screen-run:has(.stage-track):has(.keypad) .prompt-label { display: none; }
+  .screen-run:has(.stage-track):has(.keypad) .chain-field { max-width: none; height: 46px; }
+  .screen-run:has(.stage-track):has(.keypad) .keypad { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; }
+  .screen-run:has(.stage-track):has(.keypad) .key { height: 46px; font-size: 20px; }
+  .screen-run:has(.stage-track):has(.keypad) .stage-track .tap-track { max-height: calc(100dvh - 210px); }
+  .screen-run:has(.stage-track):has(.keypad) .find-rotate-hint { display: none; }
 }
 
 .feedback-detail .breakdown { white-space: pre-line; }

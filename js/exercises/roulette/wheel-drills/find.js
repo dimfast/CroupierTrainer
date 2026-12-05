@@ -44,7 +44,7 @@ export async function createSession(settings, rng) {
         promptKind: 'track',
         renderPrompt: ({ pick } = {}) => {
           track = renderTapTrack({ open: new Set(found), onTap: pick });
-          return renderFindCard(n, track.el);
+          return renderTrackCard(T.findKicker, n, track.el);
         },
         renderThumb: () => null,
         answer: { type: 'pick', correct: n },
@@ -64,18 +64,22 @@ export async function createSession(settings, rng) {
   };
 }
 
-function renderFindCard(n, trackEl) {
+/** The felt card: caption, optional big number, racetrack, rotate hint. */
+export function renderTrackCard(kicker, n, trackEl) {
   const wrap = document.createElement('div');
   wrap.className = 'find-card';
   const head = document.createElement('div');
   head.className = 'find-head';
   const k = document.createElement('span');
   k.className = 'prompt-kicker';
-  k.textContent = T.findKicker;
-  const num = document.createElement('span');
-  num.className = 'find-number';
-  num.textContent = String(n);
-  head.append(k, num);
+  k.textContent = kicker;
+  head.append(k);
+  if (n != null) {
+    const num = document.createElement('span');
+    num.className = 'find-number';
+    num.textContent = String(n);
+    head.append(num);
+  }
   const hint = document.createElement('span');
   hint.className = 'find-rotate-hint';
   hint.textContent = T.rotateHint;

@@ -11,8 +11,9 @@
 //             `layout` — fields in a row between fixed items, e.g. `19 [ ] [ ]`;
 //             `unordered` — values are compared as a set (any order).
 //   choice  — tap one of the options
-//   pick    — the prompt itself is tapped: renderPrompt({ pick }) calls pick(value);
-//             after the answer the runner calls q.showResult(value, timedOut)
+//   pick    — the prompt itself is tapped: renderPrompt({ pick }) calls pick(value)
+// After any answer the runner calls q.showResult?.(value, timedOut), so a prompt
+// can mark the result on itself (e.g. open a racetrack cell).
 
 import { h, confirmDialog, closeModal, isDialogOpen } from './dom.js';
 import { icon } from './icons.js';
@@ -307,10 +308,8 @@ export function renderRunner({ path, navigate }) {
     if (!correct) lines.push(h('span', { class: 'tap-hint' }, S.run.tapToContinue));
     detail.replaceChildren(...lines);
 
-    if (q.answer.type === 'pick') {
-      q.showResult?.(value, timedOut);
-      return;
-    }
+    q.showResult?.(value, timedOut);
+    if (q.answer.type === 'pick') return;
 
     if (q.answer.type === 'choice') {
       for (const btn of inputArea.querySelectorAll('.choice')) {

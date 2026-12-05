@@ -14,6 +14,7 @@ import { opposite, createSession as createOppositeSession } from '../js/exercise
 import { neighboursRow, createSession as createNeighboursSession } from '../js/exercises/roulette/wheel-drills/neighbours.js';
 import { sequenceRow, createSession as createSequenceSession } from '../js/exercises/roulette/wheel-drills/sequence.js';
 import { findOrder, createSession as createFindSession } from '../js/exercises/roulette/wheel-drills/find.js';
+import { createSession as createNameSession } from '../js/exercises/roulette/wheel-drills/name.js';
 import {
   gapIndexes, maxGaps, fragmentRow, createSession as createMissingSession,
 } from '../js/exercises/roulette/wheel-drills/missing.js';
@@ -605,6 +606,25 @@ test('find: racetrack has 37 cells, tapping reports the number', () => {
     el.querySelector('.rt-cell[data-n="17"]').dispatchEvent(new MouseEvent('click'));
     eq(tapped, 17);
   });
+});
+
+test('name on racetrack: marked cell, number answer, keep open', async () => {
+  const openCells = (el) => [...el.querySelectorAll('.rt-cell')].filter((g) => g.getAttribute('aria-label') !== 'Closed cell').length;
+  const s = await createNameSession({ count: 37, wholeWheel: true, keepOpen: true }, createRng(6));
+  eq(s.total, 37);
+  const seen = new Set();
+  for (let i = 0; i < 37; i++) {
+    const q = s.nextQuestion();
+    const n = q.answer.correct.n;
+    seen.add(n);
+    eq(q.answer.max, 36);
+    const el = q.renderPrompt({});
+    eq(openCells(el), i, 'asked numbers stay open');
+    ok(el.querySelector('.rt-target'), 'target ring');
+    ok(isCorrect(q.answer, { n }));
+    q.showResult(i % 2 ? { n } : { n: n === 0 ? 1 : 0 }, false);
+  }
+  eq(seen.size, 37);
 });
 
 // ---------- run ----------

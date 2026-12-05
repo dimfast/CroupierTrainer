@@ -20,8 +20,8 @@
 //                        max?, layout?, unordered? }   (see ui/runner.js)
 //                    | { type: 'choice', options: [{value, label, tone?}], correct }
 //                      (tone → extra class `choice-<tone>` on the button, e.g. a colour swatch)
-//                    | { type: 'pick', correct }   — tap on the prompt: renderPrompt({ pick }),
-//                      then showResult(value, timedOut) marks the result on it
+//                    | { type: 'pick', correct }   — tap on the prompt: renderPrompt({ pick })
+//   showResult?(value, timedOut) — called after any answer to mark the result on the prompt
 //   formatAnswer(v)  — display text for an answer value
 //   breakdown        — explanation shown in feedback, may contain "\n"; '' = none
 
@@ -36,10 +36,11 @@ import * as wheelNeighbours from './roulette/wheel-drills/neighbours.js';
 import * as wheelSequence from './roulette/wheel-drills/sequence.js';
 import * as wheelMissing from './roulette/wheel-drills/missing.js';
 import * as wheelFind from './roulette/wheel-drills/find.js';
+import * as wheelName from './roulette/wheel-drills/name.js';
 import * as baccaratSimulation from './baccarat/simulation.js';
 
 const all = [pictureBets, callBets, payouts, wheelColour, wheelSector, wheelNeighbour,
-  wheelOpposite, wheelNeighbours, wheelSequence, wheelMissing, wheelFind, baccaratSimulation];
+  wheelOpposite, wheelNeighbours, wheelSequence, wheelMissing, wheelFind, wheelName, baccaratSimulation];
 
 export const exercises = new Map(all.map((e) => [e.id, e]));
 

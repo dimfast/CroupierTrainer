@@ -19,12 +19,13 @@ Roulette
        ├─ Reference
        ├─ Colour
        ├─ Sector
+       ├─ Next number
        ├─ Opposite
-       ├─ Neighbour
-       ├─ Find on racetrack
-       ├─ Neighbours
+       ├─ Neighbours each side
        ├─ Sequence
-       └─ Missing number
+       ├─ Missing number
+       ├─ Find on racetrack
+       └─ Name on racetrack
 ```
 
 Каждое упражнение — отдельный модуль со своими настройками. Общие настройки (число
@@ -56,7 +57,7 @@ Roulette
 со сдвигом +18 и +19 по колесу. Пример: напротив 0 — **10 и 5**.
 Ответ — **пара чисел**, порядок не важен.
 
-### 4. Neighbour
+### 4. Next number
 Показано число и направление → ввести ближайшего соседа.
 Настройка **Direction**: Clockwise / Counterclockwise / Random (по умолчанию Random).
 Направление — крупная плашка под числом: круговая стрелка + Clockwise / Counterclockwise.
@@ -76,7 +77,15 @@ cells» (повернуть экран сайт сам не может). Зак�
 - Числа в одном проходе **не повторяются** (перемешивание 37 чисел через `rng`).
 - При ошибке на короткое время подсвечивается правильная ячейка.
 
-### 6. Neighbours
+### 9. Name on racetrack
+Обратное к №5: на racetrack с закрытыми ячейками мигает золотая рамка вокруг одной
+ячейки → ввести её число (одно поле, автопроверка как в других упражнениях с вводом).
+Настройки те же, что у Find (Numbers / Whole wheel, Keep found open, время 10 с).
+После ответа ячейка открывается (зелёная рамка — верно, золотая — правильный ответ);
+неверно введённое число открывается на своём месте с красной рамкой.
+Боком: racetrack на всю ширину, под ним поле ответа и клавиатура одной строкой.
+
+### 6. Neighbours each side
 Показано число → ввести K соседей с каждой стороны. Поля стоят вокруг числа в порядке
 колеса, **позиции важны** (лево = против часовой, право = по часовой):
 
@@ -127,11 +136,12 @@ cells» (повернуть экран сайт сам не может). Зак�
 
 ## Порядок реализации
 Каждый этап — отдельный коммит; пункты меню появляются по мере готовности.
-1. ✅ Справочник и упражнения на общем раннере: Colour, Sector, Neighbour.
-2. ✅ Ввод нескольких чисел: Opposite, Neighbours, Sequence, Missing number.
+1. ✅ Справочник и упражнения на общем раннере: Colour, Sector, Next number.
+2. ✅ Ввод нескольких чисел: Opposite, Neighbours each side, Sequence, Missing number.
 3. ✅ Find on racetrack (тап по racetrack, тип ответа `pick` в общем раннере).
+4. ✅ Name on racetrack (обратное к Find).
 
 Общие настройки: **Questions** (1–100) и **Time per question** (1–300 с) + No timer.
-По умолчанию: Colour / Sector / Neighbour — 20 вопросов, 10 с; Opposite — 10, 15 с;
-Neighbours — 10, 20 с; Sequence — 10, 30 с; Missing number — 10, 20 с.
+По умолчанию: Colour / Sector / Next number — 20 вопросов, 10 с; Opposite — 10, 15 с;
+Neighbours each side — 10, 20 с; Sequence — 10, 30 с; Missing number — 10, 20 с.
 Sequence: Length по умолчанию 5.
