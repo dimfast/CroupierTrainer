@@ -233,7 +233,7 @@ export function renderRunner({ path, navigate }) {
       if (timedOut) lines.push(h('span', { class: 'verdict' }, S.run.timeUp));
       lines.push(h('span', null, `${S.run.correctAnswer}: `, h('strong', null, q.formatAnswer(q.answer.correct))));
     }
-    lines.push(h('span', { class: 'breakdown' }, q.breakdown));
+    if (q.breakdown) lines.push(h('span', { class: 'breakdown' }, q.breakdown));
     if (!correct) lines.push(h('span', { class: 'tap-hint' }, S.run.tapToContinue));
     detail.replaceChildren(...lines);
 

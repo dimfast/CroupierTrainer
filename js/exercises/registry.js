@@ -20,7 +20,7 @@
 //                    | { type: 'choice', options: [{value, label, tone?}], correct }
 //                      (tone → extra class `choice-<tone>` on the button, e.g. a colour swatch)
 //   formatAnswer(v)  — display text for an answer value
-//   breakdown        — explanation shown in feedback, may contain "\n"
+//   breakdown        — explanation shown in feedback, may contain "\n"; '' = none
 
 import * as pictureBets from './roulette/picture-bets.js';
 import * as callBets from './roulette/call-bets.js';

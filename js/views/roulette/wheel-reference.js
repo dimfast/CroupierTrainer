@@ -20,8 +20,7 @@ export function render({ node, trail, parentPath, navigate }) {
         h('h1', null, node.title)),
 
       h('section', { class: 'doc-card wheel-card' },
-        h('div', { class: 'wheel-frame' }, renderWheel({ labels: W.sectors })),
-        h('p', { class: 'doc-note' }, R.wheelNote)),
+        h('div', { class: 'wheel-frame' }, renderWheel({ labels: W.sectors }))),
 
       h('section', { class: 'doc-card' },
         h('h2', null, R.sectorsTitle),

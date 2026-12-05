@@ -42,8 +42,8 @@ export function numberDeck(rng) {
   };
 }
 
-/** Big number on the felt with a small caption above it. */
-export function renderNumberPrompt(kicker, number) {
+/** Big number on the felt with a small caption above it and optional content below. */
+export function renderNumberPrompt(kicker, number, below = null) {
   const wrap = document.createElement('div');
   wrap.className = 'prompt-name';
   const k = document.createElement('span');
@@ -53,5 +53,22 @@ export function renderNumberPrompt(kicker, number) {
   n.className = 'prompt-title prompt-number';
   n.textContent = String(number);
   wrap.append(k, n);
+  if (below) wrap.append(below);
   return wrap;
+}
+
+// Circular arrow; mirrored for counterclockwise.
+const ROTATE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
+  + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+  + '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>';
+
+/** Large direction badge: arrow + "Clockwise" / "Counterclockwise". */
+export function renderDirection(dir) {
+  const badge = document.createElement('span');
+  badge.className = `prompt-direction is-${dir}`;
+  badge.innerHTML = ROTATE_SVG;
+  const text = document.createElement('span');
+  text.textContent = T.directionTitles[dir];
+  badge.append(text);
+  return badge;
 }

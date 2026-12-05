@@ -639,6 +639,19 @@ h1 {
 .choice-green::before { background: var(--pocket-green); }
 
 .prompt-number { font-family: var(--sans); font-size: clamp(64px, 20vw, 88px); font-variant-numeric: tabular-nums; }
+.prompt-direction {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px 6px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.2);
+  color: #f1cf72;
+  font-size: 21px;
+  font-weight: 750;
+}
+.prompt-direction svg { width: 34px; height: 34px; flex: none; }
+.prompt-direction.is-ccw svg { transform: scaleX(-1); }
 
 /* ---------- modal ---------- */
 

@@ -2,7 +2,7 @@
 // optionally Jeu Zéro — then the 7 Jeu Zéro numbers answer Jeu Zéro).
 
 import { S } from '../../../strings.js';
-import { SECTORS, MAIN_SECTORS, sectorOf } from '../wheel.js';
+import { MAIN_SECTORS, sectorOf } from '../wheel.js';
 import { questionsField, timeField, numberDeck, renderNumberPrompt } from './common.js';
 
 const T = S.wheel;
@@ -16,11 +16,6 @@ export const settingsSchema = [
   questionsField,
   timeField,
 ];
-
-/** "Orphelins: 17 34 6 · 1 20 14 31 9" */
-export function sectorLine(sector) {
-  return `${T.sectors[sector]}: ${SECTORS[sector].map((run) => run.join(' ')).join(' · ')}`;
-}
 
 export async function createSession(settings, rng) {
   const nextNumber = numberDeck(rng);
@@ -42,7 +37,7 @@ export async function createSession(settings, rng) {
           correct: sector,
         },
         formatAnswer: (v) => T.sectors[v] ?? String(v),
-        breakdown: sectorLine(sector),
+        breakdown: '',
       };
     },
   };

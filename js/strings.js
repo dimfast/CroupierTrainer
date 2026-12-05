@@ -24,9 +24,9 @@ export const S = {
     payoutsReference: { title: 'Reference', description: 'Payouts per bet' },
     wheel: { title: 'Wheel', description: 'Learn the wheel: colours, sectors, neighbours' },
     wheelReference: { title: 'Reference', description: 'The wheel with its sectors' },
-    wheelColour: { title: 'Colour', description: 'Number → red, black or green' },
-    wheelSector: { title: 'Sector', description: 'Number → Voisins, Tiers or Orphelins' },
-    wheelNeighbour: { title: 'Neighbour', description: 'Number → the next one on the wheel' },
+    wheelColour: { title: 'Colour', description: 'Guess the colour of a number' },
+    wheelSector: { title: 'Sector', description: 'Name the sector of a number' },
+    wheelNeighbour: { title: 'Neighbour', description: 'Name the next number on the wheel' },
   },
 
   wheel: {
@@ -45,12 +45,12 @@ export const S = {
     includeZeroHint: 'Its 7 numbers answer Jeu Zéro instead of Voisins',
     sectors: { voisins: 'Voisins', tiers: 'Tiers', orphelins: 'Orphelins', zero: 'Jeu Zéro' },
     neighbourPrompt: 'Neighbour?',
-    neighbourKicker: { cw: 'Clockwise neighbour ↻', ccw: 'Counterclockwise neighbour ↺' },
+    neighbourKicker: 'Neighbour',
+    directionTitles: { cw: 'Clockwise', ccw: 'Counterclockwise' },
     neighbourLabel: (n, dir) => `${n}, ${dir}`,
     wheelLine: (numbers) => `${numbers.join(' – ')}  (clockwise →)`,
     ref: {
       wheelTitle: 'The wheel',
-      wheelNote: 'European wheel, 37 pockets. Clockwise: 0 → 32 → 15 → 19 …',
       sectorsTitle: 'Sectors',
       count: (n) => `${n} numbers`,
       zeroNote: 'Part of Voisins',

@@ -78,7 +78,7 @@ function mistakeRow(r) {
       h('div', { class: 'mistake-answers' },
         h('span', { class: 'ans-wrong' }, `${S.results.you}: ${r.timedOut ? S.results.timedOut : q.formatAnswer(r.value)}`),
         h('span', { class: 'ans-right' }, `${S.results.answer}: ${q.formatAnswer(q.answer.correct)}`)),
-      h('div', { class: 'mistake-breakdown' }, q.breakdown)));
+      q.breakdown ? h('div', { class: 'mistake-breakdown' }, q.breakdown) : null));
 }
 
 function ring(pct) {

@@ -3,7 +3,7 @@
 import { S } from '../../../strings.js';
 import { stepFrom } from '../wheel.js';
 import {
-  questionsField, timeField, directionField, resolveDirection, numberDeck, renderNumberPrompt,
+  questionsField, timeField, directionField, resolveDirection, numberDeck, renderNumberPrompt, renderDirection,
 } from './common.js';
 
 const T = S.wheel;
@@ -26,7 +26,7 @@ export async function createSession(settings, rng) {
         label: T.neighbourLabel(n, T.directionWords[dir]),
         promptLabel: T.neighbourPrompt,
         promptKind: 'text',
-        renderPrompt: () => renderNumberPrompt(T.neighbourKicker[dir], n),
+        renderPrompt: () => renderNumberPrompt(T.neighbourKicker, n, renderDirection(dir)),
         renderThumb: () => null,
         answer: { type: 'number', correct: answer },
         formatAnswer: (v) => String(v),
