@@ -5,7 +5,11 @@ import { validatePictureBets, loadPictureBets } from '../js/exercises/roulette/p
 import { createSession, quizOptions, selectPool, settingsSchema } from '../js/exercises/roulette/picture-bets.js';
 import { loadSettings } from '../js/ui/settings-screen.js';
 import { createRng } from '../js/rng.js';
-import { WHEEL, neighbours } from '../js/exercises/roulette/wheel.js';
+import { WHEEL, neighbours, stepFrom, SECTORS, MAIN_SECTORS, sectorOf, colorOf } from '../js/exercises/roulette/wheel.js';
+import { numberDeck, resolveDirection } from '../js/exercises/roulette/wheel-drills/common.js';
+import { createSession as createColourSession } from '../js/exercises/roulette/wheel-drills/colour.js';
+import { createSession as createSectorSession } from '../js/exercises/roulette/wheel-drills/sector.js';
+import { createSession as createNeighbourSession } from '../js/exercises/roulette/wheel-drills/neighbour.js';
 import {
   seriesBet, neighboursBet, finaleBet, twinsBet, mirrorsBet,
   unitChips, coverage, placedChips, winFor,
@@ -387,6 +391,87 @@ test('round limit is respected', async () => {
   let n = 0;
   while (s.nextRound()) n++;
   eq(n, 5);
+});
+
+// ---------- wheel drills ----------
+
+test('stepFrom: clockwise and counterclockwise, wrapping around 0', () => {
+  eq(stepFrom(0, 1), 32);
+  eq(stepFrom(0, -1), 26);
+  eq(stepFrom(26, 1), 0);
+  eq(stepFrom(17, 1), 34);
+  eq(stepFrom(17, -1), 25);
+  eq(stepFrom(5, 37), 5);
+});
+
+test('sectors: runs are consecutive on the wheel, main sectors cover it once', () => {
+  for (const runs of Object.values(SECTORS)) {
+    for (const run of runs) run.forEach((n, i) => { if (i) eq(stepFrom(run[i - 1], 1), n, `${run}`); });
+  }
+  const all = MAIN_SECTORS.flatMap((id) => SECTORS[id].flat());
+  eq(all.length, 37);
+  eq(new Set(all).size, 37);
+  ok(SECTORS.zero[0].every((n) => sectorOf(n) === 'voisins'), 'Jeu Zéro lies inside Voisins');
+});
+
+test('sectorOf with and without Jeu Zéro', () => {
+  eq(sectorOf(0), 'voisins');
+  eq(sectorOf(0, { zero: true }), 'zero');
+  eq(sectorOf(22, { zero: true }), 'voisins');
+  eq(sectorOf(27), 'tiers');
+  eq(sectorOf(33), 'tiers');
+  eq(sectorOf(17), 'orphelins');
+  eq(sectorOf(9), 'orphelins');
+});
+
+test('numberDeck: every 37 draws are all numbers, no back-to-back repeat', () => {
+  const next = numberDeck(createRng(3));
+  const seq = Array.from({ length: 37 * 5 }, next);
+  for (let k = 0; k < 5; k++) eq(new Set(seq.slice(k * 37, k * 37 + 37)).size, 37);
+  for (let i = 1; i < seq.length; i++) ok(seq[i] !== seq[i - 1], `repeat at ${i}`);
+});
+
+test('resolveDirection: fixed or random', () => {
+  eq(resolveDirection('cw', createRng(1)), 'cw');
+  eq(resolveDirection('ccw', createRng(1)), 'ccw');
+  const rng = createRng(7);
+  const seen = new Set(Array.from({ length: 40 }, () => resolveDirection('random', rng)));
+  eq([...seen].sort(), ['ccw', 'cw']);
+});
+
+test('colour drill: answer matches colorOf', async () => {
+  const s = await createColourSession({ questions: 37 }, createRng(5));
+  eq(s.total, 37);
+  for (let i = 0; i < 37; i++) {
+    const q = s.nextQuestion();
+    const n = Number(q.label);
+    eq(q.answer.correct, colorOf(n));
+    eq(q.answer.options.map((o) => o.value), ['red', 'black', 'green']);
+  }
+});
+
+test('sector drill: Jeu Zéro option only with the flag', async () => {
+  const plain = await createSectorSession({ questions: 37, jeuZero: false }, createRng(5));
+  const withZero = await createSectorSession({ questions: 37, jeuZero: true }, createRng(5));
+  for (let i = 0; i < 37; i++) {
+    const a = plain.nextQuestion();
+    const b = withZero.nextQuestion();
+    eq(a.answer.options.length, 3);
+    eq(b.answer.options.length, 4);
+    eq(a.answer.correct, sectorOf(Number(a.label)));
+    eq(b.answer.correct, sectorOf(Number(b.label), { zero: true }));
+  }
+});
+
+test('neighbour drill: answer is one pocket in the asked direction', async () => {
+  for (const direction of ['cw', 'ccw']) {
+    const s = await createNeighbourSession({ questions: 37, direction }, createRng(9));
+    for (let i = 0; i < 37; i++) {
+      const q = s.nextQuestion();
+      const n = Number(q.label.split(',')[0]);
+      eq(q.answer.correct, stepFrom(n, direction === 'cw' ? 1 : -1));
+    }
+  }
 });
 
 // ---------- run ----------

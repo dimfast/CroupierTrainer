@@ -75,12 +75,15 @@ js/
       picture-bets-data.js  — загрузка и валидация JSON
       table-svg.js          — отрисовка клетки и фишек
       picture-bets.js       — упражнение: settingsSchema, createSession, вопросы
-      wheel.js              — порядок чисел на колесе, цвета, соседи
+      wheel.js              — порядок чисел на колесе, цвета, соседи, сектора, stepFrom
+      wheel-svg.js          — круглое колесо с секторами (справочник)
       call-bets-model.js    — составы call bets, размещение фишек, расчёт выигрыша
       call-bets-generator.js — генерация заданий (наличные, формулировки, число)
       racetrack-svg.js      — racetrack-подсказка
       call-bets.js          — упражнение Call Bets
       payouts-drill.js      — упражнение Payouts (случайные фишки вокруг клетки)
+      wheel-drills/         — упражнения раздела Wheel (common.js — общие настройки,
+                              колода чисел без повторов, текстовый промпт; colour, sector, neighbour)
     baccarat/
       rules.js              — Punto Banco: очки, правила добора, шуз (burn, cut card), раунд
       cards-svg.js          — карта в SVG
@@ -90,6 +93,7 @@ js/
     registry.js      — реестр экранов просмотра (справочников) по id + контракт
     coming-soon.js   — заглушка для неготовых разделов
     roulette/picture-bets-reference.js — справочник picture bets
+    roulette/wheel-reference.js — справочник колеса (сектора)
     baccarat/reference.js — правила баккары и таблица добора банкира
 tests/index.html, tests/run-tests.js
 ```
@@ -173,6 +177,14 @@ tests/index.html, tests/run-tests.js
 - Уровни: Basic (одна ставка) / Advanced (две; если пересекаются — число из пересечения).
 - Сами ставки зашиты в `call-bets-model.js` (не в JSON): они стандартные и не редактируются
   пользователем.
+
+## Wheel
+
+Упражнения на знание колеса — **`docs/wheel.md`** (источник правды; этапы реализации там же).
+- Каждое упражнение — отдельный модуль в `wheel-drills/` и отдельный пункт меню Roulette → Wheel.
+- Сектора — в `wheel.js` (`SECTORS`), справочник и упражнения берут их оттуда.
+- Числа в одном проходе не повторяются (`numberDeck`). По часовой = порядок `WHEEL`.
+- Визуальные упражнения — на racetrack; круглое колесо только в справочнике.
 
 ## Baccarat
 

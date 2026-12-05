@@ -17,16 +17,20 @@
 //   renderThumb()    — small element for the results list, or null
 //   answer           — { type: 'number', correct }
 //                    | { type: 'numbers', fields: [{key, label}], correct: {key: number} }
-//                    | { type: 'choice', options: [{value,label}], correct }
+//                    | { type: 'choice', options: [{value, label, tone?}], correct }
+//                      (tone → extra class `choice-<tone>` on the button, e.g. a colour swatch)
 //   formatAnswer(v)  — display text for an answer value
 //   breakdown        — explanation shown in feedback, may contain "\n"
 
 import * as pictureBets from './roulette/picture-bets.js';
 import * as callBets from './roulette/call-bets.js';
 import * as payouts from './roulette/payouts-drill.js';
+import * as wheelColour from './roulette/wheel-drills/colour.js';
+import * as wheelSector from './roulette/wheel-drills/sector.js';
+import * as wheelNeighbour from './roulette/wheel-drills/neighbour.js';
 import * as baccaratSimulation from './baccarat/simulation.js';
 
-const all = [pictureBets, callBets, payouts, baccaratSimulation];
+const all = [pictureBets, callBets, payouts, wheelColour, wheelSector, wheelNeighbour, baccaratSimulation];
 
 export const exercises = new Map(all.map((e) => [e.id, e]));
 

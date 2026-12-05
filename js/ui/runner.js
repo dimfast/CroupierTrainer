@@ -160,7 +160,7 @@ export function renderRunner({ path, navigate }) {
     return h('div', { class: 'choices' },
       question.answer.options.map((o) =>
         h('button', {
-          type: 'button', class: 'choice', 'data-value': o.value,
+          type: 'button', class: o.tone ? `choice choice-${o.tone}` : 'choice', 'data-value': o.value,
           onclick: () => submit(o.value),
         }, o.label)));
   }

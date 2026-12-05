@@ -82,6 +82,42 @@ export const menu = {
             },
           ],
         },
+        {
+          id: 'wheel',
+          title: S.menu.wheel.title,
+          description: S.menu.wheel.description,
+          icon: 'wheel',
+          children: [
+            {
+              id: 'reference',
+              title: S.menu.wheelReference.title,
+              description: S.menu.wheelReference.description,
+              icon: 'book',
+              view: 'wheel-reference',
+            },
+            {
+              id: 'colour',
+              title: S.menu.wheelColour.title,
+              description: S.menu.wheelColour.description,
+              icon: 'play',
+              exercise: 'wheel-colour',
+            },
+            {
+              id: 'sector',
+              title: S.menu.wheelSector.title,
+              description: S.menu.wheelSector.description,
+              icon: 'play',
+              exercise: 'wheel-sector',
+            },
+            {
+              id: 'neighbour',
+              title: S.menu.wheelNeighbour.title,
+              description: S.menu.wheelNeighbour.description,
+              icon: 'play',
+              exercise: 'wheel-neighbour',
+            },
+          ],
+        },
       ],
     },
     {
