@@ -35,7 +35,7 @@
     ├── [Wheel]         (упражнения на знание колеса — docs/wheel.md)
     │   ├── [Reference] → круглое колесо с секторами + списки чисел
     │   ├── [Colour] / [Sector] / [Neighbour] / [Opposite] / [Neighbours] /
-    │   │   [Sequence] / [Missing number] → настройки → упражнение → результаты
+    │   │   [Sequence] / [Missing number] / [Find on racetrack] → настройки → упражнение → результаты
     │   └── [Back]
     └── [Back]
 └── [Baccarat]          (правила и экран — docs/baccarat.md)

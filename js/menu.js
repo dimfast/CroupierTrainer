@@ -144,6 +144,13 @@ export const menu = {
               icon: 'play',
               exercise: 'wheel-missing',
             },
+            {
+              id: 'find',
+              title: S.menu.wheelFind.title,
+              description: S.menu.wheelFind.description,
+              icon: 'track',
+              exercise: 'wheel-find',
+            },
           ],
         },
       ],

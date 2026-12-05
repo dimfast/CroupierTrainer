@@ -13,6 +13,7 @@ import { createSession as createNeighbourSession } from '../js/exercises/roulett
 import { opposite, createSession as createOppositeSession } from '../js/exercises/roulette/wheel-drills/opposite.js';
 import { neighboursRow, createSession as createNeighboursSession } from '../js/exercises/roulette/wheel-drills/neighbours.js';
 import { sequenceRow, createSession as createSequenceSession } from '../js/exercises/roulette/wheel-drills/sequence.js';
+import { findOrder, createSession as createFindSession } from '../js/exercises/roulette/wheel-drills/find.js';
 import {
   gapIndexes, maxGaps, fragmentRow, createSession as createMissingSession,
 } from '../js/exercises/roulette/wheel-drills/missing.js';
@@ -563,6 +564,45 @@ test('stage 2 sessions build valid numbers answers', async () => {
       ok(typeof q.formatAnswer(q.answer.correct) === 'string');
     }
   }
+});
+
+// ---------- wheel drills: find on racetrack ----------
+
+test('find: distinct numbers, count or whole wheel', () => {
+  const ten = findOrder({ count: 10, wholeWheel: false }, createRng(1));
+  eq(ten.length, 10);
+  eq(new Set(ten).size, 10);
+  const all = findOrder({ count: 10, wholeWheel: true }, createRng(1));
+  eq([...all].sort((a, b) => a - b), [...WHEEL].sort((a, b) => a - b));
+});
+
+test('find: keep found open shows only correctly found numbers', async () => {
+  const openCells = (el) => [...el.querySelectorAll('.tt-cell')].filter((g) => g.getAttribute('aria-label') !== 'Closed cell').length;
+  for (const keepOpen of [true, false]) {
+    const s = await createFindSession({ count: 3, wholeWheel: false, keepOpen }, createRng(2));
+    eq(s.total, 3);
+    const q1 = s.nextQuestion();
+    q1.renderPrompt({});
+    q1.showResult(q1.answer.correct, false);
+    const q2 = s.nextQuestion();
+    eq(openCells(q2.renderPrompt({})), keepOpen ? 1 : 0);
+    q2.showResult(q2.answer.correct === 0 ? 1 : 0, false); // wrong
+    const q3 = s.nextQuestion();
+    eq(openCells(q3.renderPrompt({})), keepOpen ? 1 : 0);
+  }
+});
+
+test('find: racetrack has 37 cells, tapping reports the number', () => {
+  let tapped = null;
+  const s = createFindSession({ count: 1, wholeWheel: false, keepOpen: false }, createRng(3));
+  return s.then((sess) => {
+    const q = sess.nextQuestion();
+    const el = q.renderPrompt({ pick: (v) => { tapped = v; } });
+    const cells = el.querySelectorAll('.tt-cell');
+    eq(cells.length, 37);
+    el.querySelector('.tt-cell[data-n="17"]').dispatchEvent(new MouseEvent('click'));
+    eq(tapped, 17);
+  });
 });
 
 // ---------- run ----------

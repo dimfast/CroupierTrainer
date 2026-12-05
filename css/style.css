@@ -981,6 +981,30 @@ h1 {
 .chain-fix { margin-top: 2px; font-size: 13px; font-weight: 700; color: var(--good); line-height: 1; }
 .chain-fixed { color: var(--muted); background: var(--surface-press); }
 
+/* Find on racetrack: the number and a vertical tap track on the felt */
+.stage-track {
+  aspect-ratio: auto;
+  padding: 10px 12px 14px;
+}
+.find-card { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+.find-head { display: flex; align-items: baseline; gap: 12px; }
+.find-number {
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+  color: #fbf7ef;
+  font-variant-numeric: tabular-nums;
+}
+.tap-track {
+  display: block;
+  height: clamp(340px, calc(100dvh - 270px), 620px);
+  width: auto;
+  max-width: 100%;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.tt-cell { cursor: pointer; }
+
 .feedback-detail .breakdown { white-space: pre-line; }
 .feedback-detail .tap-hint {
   margin-top: 4px;

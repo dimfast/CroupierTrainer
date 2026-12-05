@@ -31,6 +31,7 @@ export const S = {
     wheelNeighbours: { title: 'Neighbours', description: 'Type the neighbours on both sides' },
     wheelSequence: { title: 'Sequence', description: 'Continue the wheel from a number' },
     wheelMissing: { title: 'Missing number', description: 'Fill the gaps in a piece of the wheel' },
+    wheelFind: { title: 'Find on racetrack', description: 'Tap where the number is' },
   },
 
   wheel: {
@@ -67,6 +68,12 @@ export const S = {
     gapPositions: { center: 'Center', inside: 'Inside', anywhere: 'Anywhere' },
     missingKicker: 'Fill the gaps',
     missingPrompt: 'Type the missing numbers',
+    numbers: 'Numbers',
+    wholeWheel: 'Whole wheel',
+    keepOpen: 'Keep found open',
+    keepOpenHint: 'Found numbers stay visible on the racetrack',
+    findKicker: 'Find',
+    findPrompt: 'Tap the number on the racetrack',
     wheelLine: (numbers) => `${numbers.join(' – ')}  (clockwise →)`,
     ref: {
       wheelTitle: 'The wheel',

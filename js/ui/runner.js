@@ -11,6 +11,8 @@
 //             `layout` — fields in a row between fixed items, e.g. `19 [ ] [ ]`;
 //             `unordered` — values are compared as a set (any order).
 //   choice  — tap one of the options
+//   pick    — the prompt itself is tapped: renderPrompt({ pick }) calls pick(value);
+//             after the answer the runner calls q.showResult(value, timedOut)
 
 import { h, confirmDialog, closeModal, isDialogOpen } from './dom.js';
 import { icon } from './icons.js';
@@ -127,15 +129,17 @@ export function renderRunner({ path, navigate }) {
 
     progressEl.replaceChildren(h('strong', null, String(index)), h('span', null, ` / ${session.total}`));
     stage.className = `stage stage-${q.promptKind}`;
-    stage.replaceChildren(q.renderPrompt());
+    stage.replaceChildren(q.renderPrompt({ pick: (v) => submit(v) }));
     detail.className = 'feedback-detail';
 
-    if (q.answer.type === 'choice') {
+    if (q.answer.type === 'choice' || q.answer.type === 'pick') {
       fields = [];
+      layout = null;
       answerArea.replaceChildren();
       answerArea.hidden = true;
       detail.replaceChildren(h('span', { class: 'prompt-label' }, q.promptLabel));
-      inputArea.replaceChildren(choicesFor(q));
+      if (q.answer.type === 'choice') inputArea.replaceChildren(choicesFor(q));
+      else inputArea.replaceChildren();
     } else {
       fields = q.answer.type === 'numbers' ? q.answer.fields : [{ key: 'value', label: null }];
       layout = q.answer.layout ?? null;
@@ -303,6 +307,11 @@ export function renderRunner({ path, navigate }) {
     if (!correct) lines.push(h('span', { class: 'tap-hint' }, S.run.tapToContinue));
     detail.replaceChildren(...lines);
 
+    if (q.answer.type === 'pick') {
+      q.showResult?.(value, timedOut);
+      return;
+    }
+
     if (q.answer.type === 'choice') {
       for (const btn of inputArea.querySelectorAll('.choice')) {
         const v = btn.dataset.value;
@@ -385,7 +394,7 @@ export function renderRunner({ path, navigate }) {
         renderTyped();
         updateKeys();
       }
-    } else if (/^[1-9]$/.test(e.key)) {
+    } else if (q.answer.type === 'choice' && /^[1-9]$/.test(e.key)) {
       const opt = q.answer.options[Number(e.key) - 1];
       if (opt) submit(opt.value);
     }

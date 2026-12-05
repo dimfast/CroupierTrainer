@@ -12,14 +12,16 @@
 // Question shape (returned by nextQuestion):
 //   label            — short text for the mistakes list (e.g. picture bet name)
 //   promptLabel      — what is asked ("Payout?")
-//   renderPrompt()   — element shown in the stage
-//   promptKind       — 'picture' | 'text'
+//   renderPrompt(ctx) — element shown in the stage; ctx = { pick } (used by 'pick' answers)
+//   promptKind       — 'picture' | 'text' | other (→ class `stage-<kind>`)
 //   renderThumb()    — small element for the results list, or null
 //   answer           — { type: 'number', correct }
 //                    | { type: 'numbers', fields: [{key, label}], correct: {key: number},
 //                        max?, layout?, unordered? }   (see ui/runner.js)
 //                    | { type: 'choice', options: [{value, label, tone?}], correct }
 //                      (tone → extra class `choice-<tone>` on the button, e.g. a colour swatch)
+//                    | { type: 'pick', correct }   — tap on the prompt: renderPrompt({ pick }),
+//                      then showResult(value, timedOut) marks the result on it
 //   formatAnswer(v)  — display text for an answer value
 //   breakdown        — explanation shown in feedback, may contain "\n"; '' = none
 
@@ -33,10 +35,11 @@ import * as wheelOpposite from './roulette/wheel-drills/opposite.js';
 import * as wheelNeighbours from './roulette/wheel-drills/neighbours.js';
 import * as wheelSequence from './roulette/wheel-drills/sequence.js';
 import * as wheelMissing from './roulette/wheel-drills/missing.js';
+import * as wheelFind from './roulette/wheel-drills/find.js';
 import * as baccaratSimulation from './baccarat/simulation.js';
 
 const all = [pictureBets, callBets, payouts, wheelColour, wheelSector, wheelNeighbour,
-  wheelOpposite, wheelNeighbours, wheelSequence, wheelMissing, baccaratSimulation];
+  wheelOpposite, wheelNeighbours, wheelSequence, wheelMissing, wheelFind, baccaratSimulation];
 
 export const exercises = new Map(all.map((e) => [e.id, e]));
 
